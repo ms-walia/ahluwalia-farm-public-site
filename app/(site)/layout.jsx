@@ -5,7 +5,7 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Ahluwalia Farm', template: '%s | Ahluwalia Farm' },
   robots: { index: false, follow: true }, // cart, order, admin and tracking pages stay out of search; policy pages override this
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: [{ url: '/icon.png', type: 'image/png', sizes: '512x512' }, { url: '/favicon.ico', sizes: '48x48' }], apple: '/apple-touch-icon.png' },
 };
 export const viewport = { width: 'device-width', initialScale: 1 };
 

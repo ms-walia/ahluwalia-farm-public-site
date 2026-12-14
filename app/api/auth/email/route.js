@@ -1,0 +1,47 @@
+import { json, readJson } from '@/lib/server/http';
+import { limited } from '@/lib/server/limit';
+import { setSession } from '@/lib/server/session';
+import { clean, validPhone } from '@/lib/clean';
+import { emailLoginOn, signUp, signIn, saveProfile, sendReset, friendly } from '@/lib/server/firebase';
+
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+
+// Body: { mode: 'signup' | 'login' | 'reset', email, password, name?, phone? }
+export async function POST(req) {
+  if (!emailLoginOn()) return json({ error: 'Email login is not switched on yet.' }, 501);
+  const b = await readJson(req, 1000);
+  const mode = b?.mode;
+  if (limited(req, mode === 'reset' ? 'email-reset' : 'email-auth', mode === 'reset' ? 5 : 12, 10 * 60 * 1000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);
+  const email = clean(b?.email, 200).toLowerCase();
+  if (!EMAIL.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
+  try {
+    if (mode === 'reset') { await sendReset(email).catch((e) => { if (e.code !== 'EMAIL_NOT_FOUND') throw e; }); return json({ ok: true }); }
+    const password = String(b?.password ?? '').slice(0, 200);
+    if (password.length < 6) return json({ error: 'Choose a password with at least 6 characters.' }, 400);
+    const phone = String(b?.phone ?? '').replace(/\D/g, '').slice(-10);
+    const name = clean(b?.name, 60);
+
+    if (mode === 'signup') {
+      if (name.length < 2) return json({ error: 'Please enter your name.' }, 400);
+      if (!validPhone(phone)) return json({ error: 'Enter a valid 10-digit mobile number. We use it for delivery and order tracking.' }, 400);
+      const u = await signUp(email, password, name, phone);
+      await setSession({ phone: u.phone, name: u.name, email });
+      return json({ ok: true, user: { phone: u.phone, name: u.name, email } });
+    }
+    if (mode === 'login') {
+      const u = await signIn(email, password);
+      let { name: n, phone: p } = u;
+      if (!n || !p) { // account made in the Firebase console, or older: ask once for the missing details
+        const nn = n || name, pp = p || phone;
+        if (nn.length < 2 || !validPhone(pp)) return json({ needDetails: true, error: 'Add your name and mobile number to finish.' }, 409);
+        await saveProfile(u.idToken, nn, pp); n = nn; p = pp;
+      }
+      await setSession({ phone: p, name: n, email });
+      return json({ ok: true, user: { phone: p, name: n, email } });
+    }
+    return json({ error: 'Unknown request.' }, 400);
+  } catch (e) {
+    if (!['EMAIL_EXISTS', 'INVALID_LOGIN_CREDENTIALS', 'INVALID_PASSWORD', 'EMAIL_NOT_FOUND', 'WEAK_PASSWORD', 'INVALID_EMAIL'].includes(e.code)) console.error('firebase auth:', e.code || e.message);
+    return json({ error: friendly(e) }, e.code && e.code !== 'FIREBASE_ERROR' && !e.code.startsWith('TOO_MANY') ? 401 : 503);
+  }
+}

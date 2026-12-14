@@ -18,20 +18,21 @@
   <a class="m-btn nav__cta" href="#tickets"><span class="m-btn__label">Order</span></a>
   <button class="m-iconbtn nav__menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
   </div>
-  <div class="menu" id="menu" hidden>
+  <div class="menu" id="menu" inert aria-label="Menu">
     <button class="m-iconbtn menu__close" type="button" aria-label="Close menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <ul>
       <li><a href="#lineup">Honey</a></li>
+      <li><a href="#tickets">Order</a></li>
       <li><a href="#zones">Origins</a></li>
       <li><a href="#looks">Eggs</a></li>
       <li><a href="#food">Rate list</a></li>
-      <li><a href="#tickets">Order</a></li>
       <li><a href="#partners">Retail</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
     <p class="menu__meta m-text-4">Raw honey · Cage-free eggs · Amritsar, Punjab</p>
   </div>
+  <div class="menu__scrim" aria-hidden="true"></div>
 </header>
 <main id="main">
 <!-- opening: full-bleed photo under a huge title, then nine round windows onto it (animation: scene:opening) -->
@@ -136,6 +137,50 @@
     </li>
   </ol>
   <p class="lu-more wrap m-text-4">+ turmeric powder, mustard oil and premium dals &amp; pulses, coming soon</p>
+</section>
+<!-- tickets: three jar sizes as passes with prices and order buttons (animation: scene:tickets) -->
+<section id="tickets" class="slide slide--light" data-8b-section="tickets" aria-labelledby="tickets-title">
+  <div class="tk-head wrap">
+    <h2 class="m-text-3" id="tickets-title" data-8b-motion="rise">Pick your jar</h2>
+    <p class="m-text-5" data-8b-motion="rise">Choose your honey above, then pick a size and add it to your cart. Every jar is 10% off, and orders of ₹1,000 or more ship free across India.</p>
+  </div>
+  <div class="tk-flow wrap" aria-label="Choose a honey variety">
+    <div class="tk-flow__stage" id="tk-stage" tabindex="0" role="listbox" aria-label="Honey varieties">
+      <button class="tk-fl" type="button" role="option" data-v="multiflora"><img src="/images/m-multi.webp" alt="Multiflora honey" width="900" height="983"></button>
+      <button class="tk-fl" type="button" role="option" data-v="mustard"><img src="/images/m-mustard.webp" alt="Mustard honey" width="900" height="983"></button>
+      <button class="tk-fl" type="button" role="option" data-v="jamun"><img src="/images/m-jamun.webp" alt="Jamun honey" width="900" height="983"></button>
+      <button class="tk-fl" type="button" role="option" data-v="ajwain"><img src="/images/m-ajwain.webp" alt="Ajwain honey" width="900" height="983"></button>
+      <button class="tk-fl" type="button" role="option" data-v="kashmiri"><img src="/images/m-kashmiri.webp" alt="Kashmiri Acacia honey" width="900" height="983"></button>
+      <button class="tk-flow__arrow tk-flow__arrow--prev" type="button" aria-label="Previous variety"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="tk-flow__arrow tk-flow__arrow--next" type="button" aria-label="Next variety"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="tk-flow__name" id="tk-flow-name" aria-live="polite">Multiflora</p>
+    <p class="tk-flow__hint m-text-4">Swipe or tap a jar to choose your honey. It applies to all three sizes below.</p>
+  </div>
+  <ol class="tk-passes wrap">
+    <li class="tk-pass tk-pass--day" data-size="250" data-label="250g">
+      <div class="tk-top"><span class="m-badge">To try</span><h3 class="tk-name m-text-3">250g</h3></div>
+      <figure class="tk-jar"><img class="tk-img" src="/images/m-multi.webp" alt="Ahluwalia Farm honey jar, 250g" width="900" height="983" loading="lazy"></figure>
+      <p class="tk-cap m-text-4">A small jar to taste first.</p>
+      <p class="tk-vname"></p><select class="tk-select" id="variety-250"><option value="multiflora">Multiflora</option><option value="mustard">Mustard</option><option value="jamun">Jamun</option><option value="ajwain">Ajwain</option><option value="kashmiri">Kashmiri Acacia</option></select>
+      <div class="tk-stub"><p class="tk-price" aria-live="polite"><s class="tk-was">₹399</s><span class="tk-now">₹359</span></p><button class="m-btn tk-add" type="button"><span class="m-btn__label">Add to cart</span></button></div>
+    </li>
+    <li class="tk-pass tk-pass--weekend" data-size="500" data-label="500g">
+      <div class="tk-top"><span class="m-badge">Everyday</span><h3 class="tk-name m-text-3">500g</h3></div>
+      <figure class="tk-jar"><img class="tk-img" src="/images/m-multi.webp" alt="Ahluwalia Farm honey jar, 500g" width="900" height="983" loading="lazy"></figure>
+      <p class="tk-cap m-text-4">The family jar for the kitchen shelf.</p>
+      <p class="tk-vname"></p><select class="tk-select" id="variety-500"><option value="multiflora">Multiflora</option><option value="mustard">Mustard</option><option value="jamun">Jamun</option><option value="ajwain">Ajwain</option><option value="kashmiri">Kashmiri Acacia</option></select>
+      <div class="tk-stub"><p class="tk-price" aria-live="polite"><s class="tk-was">₹399</s><span class="tk-now">₹359</span></p><button class="m-btn tk-add" type="button"><span class="m-btn__label">Add to cart</span></button></div>
+    </li>
+    <li class="tk-pass tk-pass--pit" data-size="1000" data-label="1kg">
+      <div class="tk-top"><span class="m-badge">Best value</span><h3 class="tk-name m-text-3">1kg</h3></div>
+      <figure class="tk-jar"><img class="tk-img" src="/images/m-multi.webp" alt="Ahluwalia Farm honey jar, 1kg" width="900" height="983" loading="lazy"></figure>
+      <p class="tk-cap m-text-4">The big jar. Lowest price per gram.</p>
+      <p class="tk-vname"></p><select class="tk-select" id="variety-1000"><option value="multiflora">Multiflora</option><option value="mustard">Mustard</option><option value="jamun">Jamun</option><option value="ajwain">Ajwain</option><option value="kashmiri">Kashmiri Acacia</option></select>
+      <div class="tk-stub"><p class="tk-price" aria-live="polite"><s class="tk-was">₹399</s><span class="tk-now">₹359</span></p><button class="m-btn tk-add" type="button"><span class="m-btn__label">Add to cart</span></button></div>
+    </li>
+  </ol>
+  <p class="tk-note wrap m-text-4">Delivery across India by courier, free on orders of ₹1,000 or more. <a class="m-link" href="/cart">Open your cart</a></p>
 </section>
 <!-- battle: split screen: two sides with a moving VS line (here: hive and hen) (animation: scene:battle) -->
 <section id="battle" class="slide" data-8b-section="battle" aria-labelledby="battle-title">
@@ -325,57 +370,13 @@
     <li class="fw-item"><img style="background:#7a5a2a" src="/images/m-multi.webp" alt="Multiflora honey in a meadow" width="900" height="832" loading="lazy"><span class="fw-grade"></span></li>
     <li class="fw-item fw-item--round"><img style="background:#6a4a2a" src="/images/egg-12.webp" alt="A carton of twelve eggs" width="1200" height="655" loading="lazy"><span class="fw-grade"></span></li>
     <li class="fw-item"><img style="background:#8a7a3a" src="/images/m-mustard.webp" alt="Mustard honey by a mustard field" width="900" height="1125" loading="lazy"><span class="fw-grade"></span></li>
-    <li class="fw-item fw-item--round"><img style="background:#6a7a5a" src="/images/m-flat.webp" alt="An Ahluwalia Farm honey jar with bread, berries and a honey dipper" width="800" height="800" loading="lazy"><span class="fw-grade"></span></li>
+    <li class="fw-item fw-item--round"><img style="background:#4a2a3a" src="/images/m-jamun.webp" alt="Jamun honey among ripe jamun fruit" width="900" height="749" loading="lazy"><span class="fw-grade"></span></li>
     <li class="fw-item fw-item--round"><img style="background:#8a6a2a" src="/images/turmeric.webp" alt="A jar of Ahluwalia Farm turmeric powder among turmeric plants" width="1200" height="853" loading="lazy"><span class="fw-grade"></span></li>
     <li class="fw-item"><img style="background:#6a7a5a" src="/images/m-kashmiri.webp" alt="Kashmiri Acacia honey under acacia blossoms" width="900" height="748" loading="lazy"><span class="fw-grade"></span></li>
     <li class="fw-item fw-item--round"><img style="background:#6a4a2a" src="/images/egg-30.webp" alt="A tray of thirty eggs" width="1200" height="654" loading="lazy"><span class="fw-grade"></span></li>
     <li class="fw-item"><img style="background:#9a7a2a" src="/images/mustard-oil.webp" alt="A bottle of Ahluwalia Farm cold-pressed mustard oil in a mustard field" width="900" height="900" loading="lazy"><span class="fw-grade"></span></li>
   </ul>
   <p class="fw-tag wrap m-text-4">Follow the farm on <a class="m-link" href="https://www.instagram.com/ahluwaliafarm_/" target="_blank" rel="noopener">Instagram @ahluwaliafarm_</a></p>
-</section>
-<!-- tickets: three jar sizes as passes with prices and order buttons (animation: scene:tickets) -->
-<section id="tickets" class="slide slide--light" data-8b-section="tickets" aria-labelledby="tickets-title">
-  <div class="tk-head wrap">
-    <h2 class="m-text-3" id="tickets-title" data-8b-motion="rise">Pick your jar</h2>
-    <p class="m-text-5" data-8b-motion="rise">Choose your honey above, then pick a size and add it to your cart. Every jar is 10% off, and orders of ₹1,000 or more ship free across India.</p>
-  </div>
-  <div class="tk-flow wrap" aria-label="Choose a honey variety">
-    <div class="tk-flow__stage" id="tk-stage" tabindex="0" role="listbox" aria-label="Honey varieties">
-      <button class="tk-fl" type="button" role="option" data-v="multiflora"><img src="/images/m-multi.webp" alt="Multiflora honey" width="900" height="983"></button>
-      <button class="tk-fl" type="button" role="option" data-v="mustard"><img src="/images/m-mustard.webp" alt="Mustard honey" width="900" height="983"></button>
-      <button class="tk-fl" type="button" role="option" data-v="jamun"><img src="/images/m-jamun.webp" alt="Jamun honey" width="900" height="983"></button>
-      <button class="tk-fl" type="button" role="option" data-v="ajwain"><img src="/images/m-ajwain.webp" alt="Ajwain honey" width="900" height="983"></button>
-      <button class="tk-fl" type="button" role="option" data-v="kashmiri"><img src="/images/m-kashmiri.webp" alt="Kashmiri Acacia honey" width="900" height="983"></button>
-      <button class="tk-flow__arrow tk-flow__arrow--prev" type="button" aria-label="Previous variety"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="tk-flow__arrow tk-flow__arrow--next" type="button" aria-label="Next variety"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <p class="tk-flow__name" id="tk-flow-name" aria-live="polite">Multiflora</p>
-    <p class="tk-flow__hint m-text-4">Swipe or tap a jar to choose your honey. It applies to all three sizes below.</p>
-  </div>
-  <ol class="tk-passes wrap">
-    <li class="tk-pass tk-pass--day" data-size="250" data-label="250g">
-      <div class="tk-top"><span class="m-badge">To try</span><h3 class="tk-name m-text-3">250g</h3></div>
-      <figure class="tk-jar"><img class="tk-img" src="/images/m-multi.webp" alt="Ahluwalia Farm honey jar, 250g" width="900" height="983" loading="lazy"></figure>
-      <p class="tk-cap m-text-4">A small jar to taste first.</p>
-      <p class="tk-vname"></p><select class="tk-select" id="variety-250"><option value="multiflora">Multiflora</option><option value="mustard">Mustard</option><option value="jamun">Jamun</option><option value="ajwain">Ajwain</option><option value="kashmiri">Kashmiri Acacia</option></select>
-      <div class="tk-stub"><p class="tk-price" aria-live="polite"><s class="tk-was">₹399</s><span class="tk-now">₹359</span></p><button class="m-btn tk-add" type="button"><span class="m-btn__label">Add to cart</span></button></div>
-    </li>
-    <li class="tk-pass tk-pass--weekend" data-size="500" data-label="500g">
-      <div class="tk-top"><span class="m-badge">Everyday</span><h3 class="tk-name m-text-3">500g</h3></div>
-      <figure class="tk-jar"><img class="tk-img" src="/images/m-multi.webp" alt="Ahluwalia Farm honey jar, 500g" width="900" height="983" loading="lazy"></figure>
-      <p class="tk-cap m-text-4">The family jar for the kitchen shelf.</p>
-      <p class="tk-vname"></p><select class="tk-select" id="variety-500"><option value="multiflora">Multiflora</option><option value="mustard">Mustard</option><option value="jamun">Jamun</option><option value="ajwain">Ajwain</option><option value="kashmiri">Kashmiri Acacia</option></select>
-      <div class="tk-stub"><p class="tk-price" aria-live="polite"><s class="tk-was">₹399</s><span class="tk-now">₹359</span></p><button class="m-btn tk-add" type="button"><span class="m-btn__label">Add to cart</span></button></div>
-    </li>
-    <li class="tk-pass tk-pass--pit" data-size="1000" data-label="1kg">
-      <div class="tk-top"><span class="m-badge">Best value</span><h3 class="tk-name m-text-3">1kg</h3></div>
-      <figure class="tk-jar"><img class="tk-img" src="/images/m-multi.webp" alt="Ahluwalia Farm honey jar, 1kg" width="900" height="983" loading="lazy"></figure>
-      <p class="tk-cap m-text-4">The big jar. Lowest price per gram.</p>
-      <p class="tk-vname"></p><select class="tk-select" id="variety-1000"><option value="multiflora">Multiflora</option><option value="mustard">Mustard</option><option value="jamun">Jamun</option><option value="ajwain">Ajwain</option><option value="kashmiri">Kashmiri Acacia</option></select>
-      <div class="tk-stub"><p class="tk-price" aria-live="polite"><s class="tk-was">₹399</s><span class="tk-now">₹359</span></p><button class="m-btn tk-add" type="button"><span class="m-btn__label">Add to cart</span></button></div>
-    </li>
-  </ol>
-  <p class="tk-note wrap m-text-4">Delivery across India by courier, free on orders of ₹1,000 or more. <a class="m-link" href="/cart">Open your cart</a></p>
 </section>
 <!-- faq: questions and answers (native <details>) with a contact e-mail -->
 <!-- reviews: auto-scrolling card strip. Real reviews go in REVIEWS (scene script at the bottom); the section shows from the 4th review. -->
@@ -597,16 +598,24 @@ document.querySelectorAll('[data-8b-section]').forEach(section => {
     if (next !== hidden) { hidden = next; nav.classList.toggle('is-hidden', hidden); }
   }, { passive: true });
   nav.addEventListener('focusin', () => { hidden = false; nav.classList.remove('is-hidden'); });
-  const setOpen = open => {
-    menu.hidden = !open;
+  // The menu is a side panel that slides in from the right over a dimmed page.
+  const scrim = nav.querySelector('.menu__scrim');
+  const setOpen = (open, focus = true) => {
+    menu.classList.toggle('is-open', open);
+    scrim.classList.toggle('is-open', open);
+    menu.inert = !open;
     openButton.setAttribute('aria-expanded', String(open));
-    if (open) { hidden = false; nav.classList.remove('is-hidden'); window.lenis?.stop(); closeButton.focus(); }
-    else { window.lenis?.start(); openButton.focus(); }
+    if (open) { hidden = false; nav.classList.remove('is-hidden'); window.lenis?.stop(); if (focus) closeButton.focus(); }
+    else { window.lenis?.start(); if (focus) openButton.focus(); }
   };
+  scrim.addEventListener('click', () => setOpen(false));
+  let sx = null;
+  menu.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  menu.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].clientX - sx > 60) setOpen(false); sx = null; }, { passive: true });
   openButton.addEventListener('click', () => setOpen(true));
   closeButton.addEventListener('click', () => setOpen(false));
   menu.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
-  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.hidden = true; openButton.setAttribute('aria-expanded', 'false'); window.lenis?.start(); }));
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false, false)));
 })();
 </script>
 <script data-8b-part="section-script:opening">

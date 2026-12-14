@@ -12,7 +12,7 @@ export const metadata = {
   alternates: { canonical: '/' },
   openGraph: { type: 'website', title: TITLE, description: DESC, images: ['/images/hero.webp'], siteName: 'Ahluwalia Farm', locale: 'en_IN' },
   twitter: { card: 'summary_large_image' },
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: [{ url: '/icon.png', type: 'image/png', sizes: '512x512' }, { url: '/favicon.ico', sizes: '48x48' }], apple: '/apple-touch-icon.png' },
 };
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

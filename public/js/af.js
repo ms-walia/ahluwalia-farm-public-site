@@ -56,6 +56,7 @@
   .af-go:hover{background:#ffc94f}
   .af-link{background:none;border:0;color:#d8d2bd;text-decoration:underline;text-underline-offset:3px;font:400 14px "Asta Sans",Arial,sans-serif;cursor:pointer;justify-self:start;min-height:36px;padding:0}
   .af-err{color:#ffb4a2;font-size:14px;min-height:0}
+  .af-ok{color:#bfe8b0;font-size:14px;min-height:0}
   .af-demo{font-size:13px;background:rgb(244 182 48 / .14);border:1px dashed rgb(244 182 48 / .6);border-radius:10px;padding:8px 10px;color:#ffe3a1}
   .af-x{justify-self:end;width:40px;height:40px;border-radius:50%;border:1px solid rgb(251 246 233 / .3);background:transparent;color:#fbf6e9;font-size:20px;cursor:pointer;margin:-8px -8px -6px 0}
   .nav__profile{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid currentColor;border-radius:50%;background:transparent;color:#fbf6e9;cursor:pointer;font:600 17px "Asta Sans",Arial,sans-serif;margin-left:8px;flex:none;text-transform:uppercase}
@@ -74,10 +75,23 @@
     <button class="af-x" type="button" aria-label="Close">×</button>
     <h2 id="af-title">Log in or sign up</h2>
     <p id="af-sub">Enter your mobile number. We will send you a one-time code.</p>
+    <form id="af-fe" novalidate hidden class="af-card" style="padding:0;border:0;background:none;box-shadow:none;width:auto">
+      <label for="af-name-e" id="af-wn" hidden>Your name<input id="af-name-e" type="text" autocomplete="name" placeholder="Full name"></label>
+      <label for="af-email">Email<input id="af-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label for="af-phone-e" id="af-wp" hidden>Mobile number (for delivery and tracking)<span class="af-row"><span class="af-cc">+91</span><input id="af-phone-e" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></span></label>
+      <label for="af-pw" id="af-wpw">Password<input id="af-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <p class="af-err" id="af-ee" role="alert"></p>
+      <p class="af-ok" id="af-eo" role="status"></p>
+      <button class="af-go" id="af-ego" type="submit">Log in</button>
+      <button class="af-link" id="af-swap" type="button">New here? Create an account</button>
+      <button class="af-link" id="af-forgot" type="button">Forgot password?</button>
+      <button class="af-link" id="af-tophone" type="button" hidden>Use mobile number instead</button>
+    </form>
     <form id="af-f1" novalidate class="af-card" style="padding:0;border:0;background:none;box-shadow:none;width:auto">
       <label for="af-phone">Mobile number<span class="af-row"><span class="af-cc">+91</span><input id="af-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></span></label>
       <p class="af-err" id="af-e1" role="alert"></p>
       <button class="af-go" type="submit">Send code</button>
+      <button class="af-link" id="af-toemail" type="button" hidden>Use email instead</button>
     </form>
     <form id="af-f2" novalidate hidden class="af-card" style="padding:0;border:0;background:none;box-shadow:none;width:auto">
       <p class="af-demo" id="af-demo" hidden>Test mode: use code <b>123456</b>. Real SMS codes are switched on at launch.</p>
@@ -93,11 +107,34 @@
   let pending = null, phone = '';
 
   const known = p => get('af-known', {})[p];
-  function open(cb, msg) {
-    pending = cb || null;
-    $('af-f1').hidden = false; $('af-f2').hidden = true; $('af-e1').textContent = ''; $('af-e2').textContent = '';
+  let cfg = null, emode = 'login', lastMsg = '';
+  const loadCfg = () => cfg ? Promise.resolve(cfg) : fetch('/api/config').then(r => r.json()).catch(() => ({})).then(c => (cfg = c));
+  function showPhone(msg) {
+    $('af-fe').hidden = true; $('af-f1').hidden = false; $('af-f2').hidden = true; $('af-e1').textContent = ''; $('af-e2').textContent = '';
+    $('af-toemail').hidden = !(cfg && cfg.emailLogin);
     $('af-sub').textContent = msg || 'Enter your mobile number. We will send you a one-time code.';
-    modal.hidden = false; setTimeout(() => $('af-phone').focus(), 30);
+    setTimeout(() => $('af-phone').focus(), 30);
+  }
+  function setMode(m, keepMsg) {
+    emode = m; const su = m === 'signup', rs = m === 'reset';
+    $('af-wn').hidden = !su; $('af-wp').hidden = !(su || m === 'details'); $('af-wpw').hidden = rs;
+    if (m === 'details') $('af-wn').hidden = false;
+    $('af-pw').autocomplete = su ? 'new-password' : 'current-password';
+    $('af-ego').textContent = su ? 'Create account' : rs ? 'Send reset link' : 'Log in';
+    $('af-swap').textContent = su ? 'Already have an account? Log in' : 'New here? Create an account';
+    $('af-forgot').hidden = su || rs;
+    $('af-sub').textContent = rs ? 'Enter your email and we will send you a link to set a new password.' : su ? 'Create your account with your email.' : (keepMsg && lastMsg) || 'Log in with your email and password.';
+    $('af-ee').textContent = ''; $('af-eo').textContent = '';
+  }
+  function showEmail(msg) {
+    lastMsg = msg || '';
+    $('af-f1').hidden = true; $('af-f2').hidden = true; $('af-fe').hidden = false;
+    $('af-tophone').hidden = !(cfg && cfg.phoneLogin);
+    setMode('login', true); setTimeout(() => $('af-email').focus(), 30);
+  }
+  function open(cb, msg) {
+    pending = cb || null; modal.hidden = false;
+    loadCfg().then(c => { if (c.emailLogin) showEmail(msg); else showPhone(msg); });
   }
   function close() { modal.hidden = true; pending = null; }
   modal.querySelector('.af-x').onclick = close;
@@ -122,7 +159,7 @@
     $('af-sub').textContent = 'Code sent to +91 ' + phone + '.';
     setTimeout(() => $('af-otp').focus(), 30);
   });
-  $('af-back').onclick = () => open(pending);
+  $('af-back').onclick = () => showPhone(lastMsg);
   $('af-f2').addEventListener('submit', async e => {
     e.preventDefault();
     let name = known(phone);
@@ -137,6 +174,29 @@
     const k = get('af-known', {}); k[phone] = name; set('af-known', k);
     set('af-user', { phone, name });
     const cb = pending; modal.hidden = true; pending = null; emit();
+    if (cb) cb();
+  });
+  $('af-toemail').onclick = () => showEmail(lastMsg);
+  $('af-tophone').onclick = () => showPhone(lastMsg);
+  $('af-swap').onclick = () => setMode(emode === 'signup' ? 'login' : 'signup');
+  $('af-forgot').onclick = () => setMode('reset');
+  $('af-fe').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('af-email').value.trim(), password = $('af-pw').value;
+    const name = $('af-name-e').value.trim(), ph = $('af-phone-e').value.replace(/\D/g, '');
+    $('af-ee').textContent = ''; $('af-eo').textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('af-ee').textContent = 'Enter a valid email address.'; return; }
+    if (emode !== 'reset' && password.length < 6) { $('af-ee').textContent = 'Password must be at least 6 characters.'; return; }
+    if (emode === 'signup' && name.length < 2) { $('af-ee').textContent = 'Please enter your name.'; return; }
+    if ((emode === 'signup' || emode === 'details') && !/^[6-9]\d{9}$/.test(ph)) { $('af-ee').textContent = 'Enter a valid 10-digit mobile number.'; return; }
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    const r = await post('/api/auth/email', { mode: emode === 'details' ? 'login' : emode, email, password, name, phone: ph });
+    if (btn) btn.disabled = false;
+    if (r.data.needDetails) { setMode('details'); $('af-sub').textContent = 'Add your name and mobile number to finish.'; return; }
+    if (!r.ok) { $('af-ee').textContent = r.data.error || 'Something went wrong. Please try again.'; return; }
+    if (emode === 'reset') { $('af-eo').textContent = 'If an account exists for this email, a reset link is on its way. Check your inbox and spam.'; return; }
+    const u = r.data.user; set('af-user', u);
+    const cb = pending; modal.hidden = true; pending = null; $('af-pw').value = ''; emit();
     if (cb) cb();
   });
   const requireLogin = (cb, msg) => { if (auth.user()) { cb(); } else open(cb, msg); };
@@ -161,7 +221,7 @@
       const u = auth.user();
       if (!u) { open(); return; }
       menu.innerHTML = '<b></b><span></span><a href="/cart">Cart and checkout</a><a href="/track">Track an order</a><button class="af-link" type="button">Log out</button>';
-      menu.querySelector('b').textContent = u.name; menu.querySelector('span').textContent = '+91 ' + u.phone;
+      menu.querySelector('b').textContent = u.name; menu.querySelector('span').textContent = u.email || ('+91 ' + u.phone);
       menu.querySelector('button').onclick = () => { auth.logout(); menu.hidden = true; };
       menu.hidden = !menu.hidden;
     };
