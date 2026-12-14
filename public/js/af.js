@@ -1,18 +1,11 @@
-/* Ahluwalia Farm shared shop logic: cart, test login, saved addresses, delivery estimate.
-   DEMO MODE: the OTP is checked in the browser. Replace verifyOtp() and sendOtp() with a real SMS service (Firebase, MSG91) before launch. */
+/* Ahluwalia Farm shared shop logic: cart, login, saved addresses.
+   Login and every price now go through the server (/api/*). This file only keeps the cart and addresses in the browser. */
 (() => {
   'use strict';
   const CFG = {
     discount: 0.10,
     freeDeliveryAt: 1000,
-    demoOtp: '123456',
-    packagingGrams: 350, // glass jar + box, added to each jar for shipping weight
-    /* Placeholder courier rates by pincode zone. Replace with your courier's rate card or API (Shiprocket, Delhivery). */
-    zones: [
-      { name: 'Punjab, Haryana, Chandigarh, HP, J&K', prefixes: ['12', '13', '14', '15', '16', '17', '18', '19'], base: 50, perHalfKg: 15 },
-      { name: 'Delhi, UP, Uttarakhand, Rajasthan', prefixes: ['11', '20', '21', '22', '23', '24', '25', '26', '27', '28', '30', '31', '32', '33', '34'], base: 70, perHalfKg: 20 },
-      { name: 'Rest of India', prefixes: [], base: 100, perHalfKg: 30 }
-    ]
+    packagingGrams: 350, // display only: the server works out the real weight and price
   };
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return (window.__af || {})[k] ?? d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { (window.__af = window.__af || {})[k] = v; } };
@@ -39,23 +32,13 @@
   /* ---------- user ---------- */
   const auth = {
     user: () => get('af-user', null),
-    logout() { set('af-user', null); emit(); },
+    logout() { set('af-user', null); emit(); fetch('/api/auth/logout', { method: 'POST' }).catch(() => {}); },
     addresses() { const u = auth.user(); return u ? (get('af-addrs', {})[u.phone] || []) : []; },
     saveAddresses(list) { const u = auth.user(); if (!u) return; const all = get('af-addrs', {}); all[u.phone] = list; set('af-addrs', all); emit(); }
   };
 
   /* ---------- delivery ---------- */
-  const delivery = {
-    validPin: p => /^[1-8]\d{5}$/.test(String(p).trim()),
-    zone(pin) { const p = String(pin).trim(); return CFG.zones.find(z => z.prefixes.some(x => p.startsWith(x))) || CFG.zones[CFG.zones.length - 1]; },
-    quote(pin, subtotal, weightKg) {
-      if (!delivery.validPin(pin)) return null;
-      const z = delivery.zone(pin);
-      const slabs = Math.max(0, Math.ceil((weightKg - 1) / 0.5));
-      const charge = z.base + slabs * z.perHalfKg;
-      return { zone: z.name, charge, free: subtotal >= CFG.freeDeliveryAt, pay: subtotal >= CFG.freeDeliveryAt ? 0 : charge };
-    }
-  };
+  const delivery = { validPin: p => /^[1-8]\d{5}$/.test(String(p).trim()) };
 
   /* ---------- login modal ---------- */
   const css = `
@@ -97,7 +80,7 @@
       <button class="af-go" type="submit">Send code</button>
     </form>
     <form id="af-f2" novalidate hidden class="af-card" style="padding:0;border:0;background:none;box-shadow:none;width:auto">
-      <p class="af-demo">Test mode: use code <b>${CFG.demoOtp}</b>. Real SMS codes are switched on at launch.</p>
+      <p class="af-demo" id="af-demo" hidden>Test mode: use code <b>123456</b>. Real SMS codes are switched on at launch.</p>
       <label for="af-otp">6-digit code<input id="af-otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></label>
       <label for="af-name" id="af-namewrap" hidden>Your name<input id="af-name" type="text" autocomplete="name" placeholder="Full name"></label>
       <p class="af-err" id="af-e2" role="alert"></p>
@@ -120,26 +103,38 @@
   modal.querySelector('.af-x').onclick = close;
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
-  $('af-f1').addEventListener('submit', e => {
+  const post = async (url, body) => {
+    try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { ok: r.ok, data: await r.json().catch(() => ({})) }; }
+    catch (e) { return { ok: false, data: { error: 'No connection. Please try again.' } }; }
+  };
+  $('af-f1').addEventListener('submit', async e => {
     e.preventDefault();
     phone = $('af-phone').value.replace(/\D/g, '');
     if (!/^[6-9]\d{9}$/.test(phone)) { $('af-e1').textContent = 'Enter a valid 10-digit Indian mobile number.'; return; }
     $('af-e1').textContent = '';
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    const r = await post('/api/auth/send', { phone });
+    if (btn) btn.disabled = false;
+    if (!r.ok) { $('af-e1').textContent = r.data.error || 'Could not send the code.'; return; }
+    $('af-demo').hidden = !r.data.demo;
     $('af-f1').hidden = true; $('af-f2').hidden = false;
     $('af-namewrap').hidden = !!known(phone);
     $('af-sub').textContent = 'Code sent to +91 ' + phone + '.';
     setTimeout(() => $('af-otp').focus(), 30);
   });
   $('af-back').onclick = () => open(pending);
-  $('af-f2').addEventListener('submit', e => {
+  $('af-f2').addEventListener('submit', async e => {
     e.preventDefault();
-    if ($('af-otp').value.trim() !== CFG.demoOtp) { $('af-e2').textContent = 'That code is not right. Try again.'; return; }
     let name = known(phone);
     if (!name) {
       name = $('af-name').value.trim();
       if (name.length < 2) { $('af-e2').textContent = 'Please enter your name.'; $('af-name').focus(); return; }
-      const k = get('af-known', {}); k[phone] = name; set('af-known', k);
     }
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    const r = await post('/api/auth/verify', { phone, name, code: $('af-otp').value.trim() });
+    if (btn) btn.disabled = false;
+    if (!r.ok) { $('af-e2').textContent = r.data.error || 'That code is not right. Try again.'; return; }
+    const k = get('af-known', {}); k[phone] = name; set('af-known', k);
     set('af-user', { phone, name });
     const cb = pending; modal.hidden = true; pending = null; emit();
     if (cb) cb();
@@ -165,7 +160,7 @@
     btn.onclick = () => {
       const u = auth.user();
       if (!u) { open(); return; }
-      menu.innerHTML = '<b></b><span></span><a href="orders.html">Cart and checkout</a><button class="af-link" type="button">Log out</button>';
+      menu.innerHTML = '<b></b><span></span><a href="/cart">Cart and checkout</a><a href="/track">Track an order</a><button class="af-link" type="button">Log out</button>';
       menu.querySelector('b').textContent = u.name; menu.querySelector('span').textContent = '+91 ' + u.phone;
       menu.querySelector('button').onclick = () => { auth.logout(); menu.hidden = true; };
       menu.hidden = !menu.hidden;
@@ -175,5 +170,5 @@
   }
   addEventListener('storage', emit);
 
-  window.AF = { CFG, cart, auth, delivery, fmt, requireLogin, openLogin: open, onChange: f => listeners.push(f) };
+  window.AF = { CFG, cart, auth, delivery, fmt, requireLogin, openLogin: open, onChange: f => listeners.push(f), post };
 })();

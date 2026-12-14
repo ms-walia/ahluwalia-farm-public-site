@@ -1,12 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your order | Ahluwalia Farm</title>
-<meta name="description" content="Review your Ahluwalia Farm cart and send your order on WhatsApp.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<style>
+
 @font-face {
   font-family: 'Asta Sans';
   font-style: normal;
@@ -753,8 +745,8 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-</style>
-<style>
+
+
 :root{--bg:#17301f;--panel:#1f3f2a;--panel2:#24492f;--fg:#fbf6e9;--muted:#cfc9b4;--gold:#f4b630;--amber:#8a4c0b;--dark:#120d05;--line:rgb(251 246 233 / .22);--err:#ffb4a2;
 --font:"Asta Sans","Noto Sans Gurmukhi",Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
@@ -794,100 +786,54 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .send{min-height:54px;border-radius:999px;border:0;background:var(--gold);color:var(--dark);font:600 17px var(--font);cursor:pointer;padding:0 24px}
 .send:hover{background:#ffc94f}
 .send[disabled]{opacity:.45;cursor:not-allowed}
+.s{font-size:14px;color:var(--muted)}
+.sum2{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.sum2 div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.sum2 .save{color:var(--gold)}
+.sum2 .grand{font-size:20px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.sum2 .grand strong{font-size:30px;font-weight:600;letter-spacing:-.03em}
+.meter{height:8px;border-radius:99px;background:rgb(0 0 0 / .3);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:99px;width:0;transition:width .4s}
+.addr{display:grid;gap:10px}
+.addr label.opt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;color:var(--fg);font-size:15px}
+.addr label.opt:has(input:checked){border-color:var(--gold);background:rgb(244 182 48 / .1)}
+.addr input[type=radio]{width:20px;min-height:20px;height:20px;margin-top:3px;accent-color:#f4b630}
+.addr .opt small{display:block;color:var(--muted);margin-top:4px}
+.maplink{font-size:14px;color:var(--gold)}
+.fssai{display:flex;align-items:center;gap:14px;margin-top:24px;color:var(--muted);font-size:14px;max-width:1080px;margin-inline:auto}
+.fssai img{width:96px;height:auto;background:#fff;border-radius:10px;padding:6px 8px}
+.gate{display:grid;gap:14px;justify-items:start}
 .empty{display:grid;gap:14px;justify-items:start;padding:12px 0}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--gold);color:var(--dark);font-weight:600;text-decoration:none}
 .done{display:grid;gap:12px}
 .done pre{margin:0;white-space:pre-wrap;word-break:break-word;background:rgb(0 0 0 / .25);border-radius:12px;padding:14px;font:400 14px/1.5 var(--font);max-height:260px;overflow:auto}
 .ghost{min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:500 15px var(--font);padding:0 18px;cursor:pointer}
 [hidden]{display:none!important}
-</style>
-</head>
-<body>
-<div class="bar"><a class="logo" href="index.html">Ahluwalia<span>Farm</span></a><a class="back" href="index.html#tickets">Keep shopping</a></div>
-<main>
-  <div><h1>Your order</h1><p class="lead">Check your items, add your delivery details and send the order to us on WhatsApp. We confirm the delivery charge and payment there.</p></div>
-  <div class="layout" id="layout">
-    <section class="panel" aria-labelledby="ch">
-      <h2 id="ch">Cart</h2>
-      <div class="empty" id="empty" hidden><p>Your cart is empty.</p><a class="btn" href="index.html#tickets">Choose a honey jar</a></div>
-      <ul class="lines" id="lines"></ul>
-      <div class="total" id="totalrow"><span>Items total</span><strong id="total">₹0</strong></div>
-      <p class="note" id="totalnote">Delivery charge, if any, is confirmed on WhatsApp. Pay on delivery or by UPI once we confirm.</p>
-    </section>
-    <section class="panel" aria-labelledby="dh" id="formpanel">
-      <h2 id="dh">Delivery details</h2>
-      <form id="form" novalidate>
-        <label for="name">Full name<input id="name" name="name" autocomplete="name" required></label>
-        <label for="phone">Phone number<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" required></label>
-        <label for="address">Delivery address<textarea id="address" name="address" autocomplete="street-address" required></textarea></label>
-        <label for="pin">City and pincode<input id="pin" name="pin" autocomplete="postal-code" placeholder="Amritsar 143001" required></label>
-        <label for="notes">Notes (optional)<input id="notes" name="notes" placeholder="Preferred time, gift message"></label>
-        <p class="err" id="err" role="alert"></p>
-        <button class="send" id="send" type="submit">Send order on WhatsApp</button>
-      </form>
-      <div class="done" id="done" hidden>
-        <h2>Order sent to WhatsApp</h2>
-        <p class="note">If WhatsApp did not open, copy the message below and send it to +91 79868 39571. Your cart has been cleared.</p>
-        <pre id="msg"></pre>
-        <div><button class="ghost" id="copy" type="button">Copy message</button> <a class="btn" href="index.html">Back to the farm</a></div>
-      </div>
-    </section>
-  </div>
-</main>
-<script>
-(() => {
-  const KEY='af-cart', NUMBER='917986839571';
-  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return window.__afCart||[]}};
-  const save=i=>{try{localStorage.setItem(KEY,JSON.stringify(i))}catch(e){window.__afCart=i}};
-  const fmt=n=>'₹'+n.toLocaleString('en-IN');
-  let items=load();
-  const $=id=>document.getElementById(id);
-  const lines=$('lines');
-  function render(){
-    lines.innerHTML='';
-    const has=items.length>0;
-    $('empty').hidden=has; $('totalrow').hidden=!has; $('totalnote').hidden=!has; $('send').disabled=!has;
-    items.forEach((it,idx)=>{
-      const li=document.createElement('li');li.className='line';
-      li.innerHTML='<div><b></b><div class="meta"></div><div class="qty"><button type="button" aria-label="Fewer">−</button><output></output><button type="button" aria-label="More">+</button></div></div><div><div class="sum"></div><button class="rm" type="button">Remove</button></div>';
-      li.querySelector('b').textContent=it.name;
-      li.querySelector('.meta').textContent=it.size+' · '+fmt(it.price)+' each';
-      li.querySelector('output').textContent=it.qty;
-      li.querySelector('.sum').textContent=fmt(it.price*it.qty);
-      const [minus,plus]=li.querySelectorAll('.qty button');
-      minus.onclick=()=>{it.qty=Math.max(1,it.qty-1);commit()};
-      plus.onclick=()=>{it.qty=Math.min(50,it.qty+1);commit()};
-      li.querySelector('.rm').onclick=()=>{items.splice(idx,1);commit()};
-      lines.appendChild(li);
-    });
-    $('total').textContent=fmt(items.reduce((t,i)=>t+i.price*i.qty,0));
-  }
-  function commit(){save(items);render()}
-  $('form').addEventListener('submit',e=>{
-    e.preventDefault();
-    const v=n=>$(n).value.trim();
-    const miss=['name','phone','address','pin'].filter(n=>!v(n));
-    const digits=v('phone').replace(/\D/g,'');
-    if(!items.length){$('err').textContent='Your cart is empty.';return}
-    if(miss.length){$('err').textContent='Please fill in your '+({name:'name',phone:'phone number',address:'delivery address',pin:'city and pincode'}[miss[0]])+'.';$(miss[0]).focus();return}
-    if(digits.length<10){$('err').textContent='Enter a phone number with at least 10 digits.';$('phone').focus();return}
-    $('err').textContent='';
-    const total=items.reduce((t,i)=>t+i.price*i.qty,0);
-    const text=['Hi Ahluwalia Farm, I would like to place an order:','',
-      ...items.map((i,n)=>(n+1)+'. '+i.name+', '+i.size+' x '+i.qty+' = '+fmt(i.price*i.qty)),
-      '','Items total: '+fmt(total)+' (delivery charge to be confirmed)','',
-      'Name: '+v('name'),'Phone: '+v('phone'),'Address: '+v('address'),'City and pincode: '+v('pin'),
-      ...(v('notes')?['Notes: '+v('notes')]:[])].join('\n');
-    const url='https://wa.me/'+NUMBER+'?text='+encodeURIComponent(text);
-    $('msg').textContent=text;
-    $('form').hidden=true;$('done').hidden=false;$('dh').hidden=true;
-    items=[];save(items);render();
-    const w=window.open(url,'_blank');if(!w){location.href=url}
-  });
-  $('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('msg').textContent)}catch(_){const r=document.createRange();r.selectNodeContents($('msg'));const s=getSelection();s.removeAllRanges();s.addRange(r)}b.textContent='Copied';setTimeout(()=>b.textContent='Copy message',1400)};
-  addEventListener('storage',()=>{items=load();render()});
-  render();
-})();
-</script>
-</body>
-</html>
+
+.pagehead{max-width:1080px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px;min-width:0}
+.card h2{margin:0;font:500 22px/1.1 var(--font);letter-spacing:-.02em}
+.card p{margin:0}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.badge.ok{border-color:var(--gold);color:var(--gold)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tl li{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.tl li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none}
+.tl li.on{color:var(--fg)}
+.tl li.on::before{background:var(--gold);border-color:var(--gold)}
+.prose{max-width:70ch;display:grid;gap:14px}
+.prose h2{margin:12px 0 0;font:500 22px/1.2 var(--font)}
+.prose p,.prose li{color:var(--muted)}
+.prose ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.draft{border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;color:var(--gold);font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tbl th{color:var(--muted);font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{width:100%;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgb(0 0 0 / .22);color:var(--fg);font:400 16px var(--font)}
+select option{color:#000}
+.pay-opt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--fg);font-size:15px;cursor:pointer}
+.pay-opt:has(input:checked){border-color:var(--gold);background:rgb(244 182 48 / .1)}
+.pay-opt.off{opacity:.55;cursor:not-allowed}
+.pay-opt input{width:20px;min-height:20px;height:20px;margin-top:3px;accent-color:#f4b630}
+.pay-opt small{display:block;color:var(--muted);margin-top:3px}

@@ -1,2 +1,24 @@
+# dependencies and build output
+node_modules
+.next
+out
+*.tsbuildinfo
+
+# secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets*
+service-account*.json
+credentials*.json
+.vercel
+
+# OS / editor
 .DS_Store
-jar-shot-prompts.html
+.idea
+.vscode
+npm-debug.log*
