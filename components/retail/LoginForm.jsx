@@ -4,7 +4,7 @@ import PasswordInput from '@/components/PasswordInput';
 import { PHONE_DISPLAY } from '@/lib/config/site';
 import { useRetail, post } from './RetailProvider';
 
-const JARS = ['/images/multiflora.webp', '/images/m-jamun.webp', '/images/m-ajwain.webp', '/images/kashmiri.webp'];
+const JARS = ['/images/m-multi.webp', '/images/m-jamun.webp', '/images/m-ajwain.webp', '/images/m-kashmiri.webp'];
 
 export default function LoginForm() {
   const { on, router } = useRetail();
