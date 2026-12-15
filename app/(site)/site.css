@@ -837,3 +837,9 @@ select option{color:#000}
 .pay-opt.off{opacity:.55;cursor:not-allowed}
 .pay-opt input{width:20px;min-height:20px;height:20px;margin-top:3px;accent-color:#f4b630}
 .pay-opt small{display:block;color:var(--muted);margin-top:3px}
+
+/* password box with a show / hide button */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{width:100%;padding-right:48px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;background:none;border:0;color:inherit;opacity:.7;cursor:pointer;border-radius:10px;padding:0}
+.pw-eye:hover,.pw-eye[aria-pressed="true"]{opacity:1}

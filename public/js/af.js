@@ -49,6 +49,7 @@
   .af-card p{margin:0;color:#d8d2bd;font-size:15px}
   .af-card label{display:grid;gap:6px;font-size:14px;color:#d8d2bd}
   .af-card input{min-height:50px;padding:0 14px;border-radius:12px;border:1px solid rgb(251 246 233 / .28);background:rgb(0 0 0 / .25);color:#fbf6e9;font:400 18px "Asta Sans",Arial,sans-serif;width:100%}
+  .af-card .pw-wrap{position:relative;display:block}.af-card .pw-wrap input{padding-right:48px}.af-card .pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;background:none;border:0;color:#d8d2bd;cursor:pointer;border-radius:10px;padding:0;min-height:0}
   .af-card input:focus-visible,.af-card button:focus-visible{outline:2px solid #f4b630;outline-offset:2px}
   .af-row{display:flex;gap:10px}
   .af-cc{display:grid;place-items:center;min-width:58px;border-radius:12px;border:1px solid rgb(251 246 233 / .28);background:rgb(0 0 0 / .25);font-size:18px}
@@ -79,7 +80,7 @@
       <label for="af-name-e" id="af-wn" hidden>Your name<input id="af-name-e" type="text" autocomplete="name" placeholder="Full name"></label>
       <label for="af-email">Email<input id="af-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
       <label for="af-phone-e" id="af-wp" hidden>Mobile number (for delivery and tracking)<span class="af-row"><span class="af-cc">+91</span><input id="af-phone-e" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></span></label>
-      <label for="af-pw" id="af-wpw">Password<input id="af-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <label for="af-pw" id="af-wpw">Password<span class="pw-wrap"><input id="af-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="pw-eye" id="af-eye" aria-label="Show password" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
       <p class="af-err" id="af-ee" role="alert"></p>
       <p class="af-ok" id="af-eo" role="status"></p>
       <button class="af-go" id="af-ego" type="submit">Log in</button>
@@ -119,6 +120,7 @@
     emode = m; const su = m === 'signup', rs = m === 'reset';
     $('af-wn').hidden = !su; $('af-wp').hidden = !(su || m === 'details'); $('af-wpw').hidden = rs;
     if (m === 'details') $('af-wn').hidden = false;
+    $('af-pw').type = 'password'; $('af-eye').setAttribute('aria-pressed', 'false'); $('af-eye').setAttribute('aria-label', 'Show password');
     $('af-pw').autocomplete = su ? 'new-password' : 'current-password';
     $('af-ego').textContent = su ? 'Create account' : rs ? 'Send reset link' : 'Log in';
     $('af-swap').textContent = su ? 'Already have an account? Log in' : 'New here? Create an account';
@@ -140,6 +142,7 @@
   modal.querySelector('.af-x').onclick = close;
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+  $('af-eye').addEventListener('click', () => { const i = $('af-pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('af-eye').setAttribute('aria-pressed', String(show)); $('af-eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
   const post = async (url, body) => {
     try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { ok: r.ok, data: await r.json().catch(() => ({})) }; }
     catch (e) { return { ok: false, data: { error: 'No connection. Please try again.' } }; }

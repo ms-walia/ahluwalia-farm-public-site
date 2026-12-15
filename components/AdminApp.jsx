@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
+import PasswordInput from '@/components/PasswordInput';
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 const STATUSES = ['placed', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
 
@@ -24,7 +25,7 @@ export default function AdminApp({ loggedIn }) {
   if (!authed) return (
     <div className="card" style={{ maxWidth: 420 }}>
       <h2>Admin sign-in</h2>
-      <form onSubmit={login} noValidate><label>Password<input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></label><p className="err" role="alert">{err}</p><button className="send" type="submit">Sign in</button></form>
+      <form onSubmit={login} noValidate><label>Password<PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} /></label><p className="err" role="alert">{err}</p><button className="send" type="submit">Sign in</button></form>
     </div>
   );
   const s = data?.status;
