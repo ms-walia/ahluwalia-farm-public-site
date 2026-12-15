@@ -29,7 +29,7 @@ export async function POST(req) {
     if (earlier) { const old = await getOrder(earlier); return old && old.retailer?.username === me.username ? reply(old) : json({ error: 'Your order is already being placed. Please wait a moment.' }, 409); }
   }
   const order = {
-    id, kind: 'retail', createdAt: new Date().toISOString(), status: 'placed',
+    id, kind: 'retail', createdAt: new Date().toISOString(), status: 'pending',
     retailer: { username: me.username, name: me.name, address: me.address || '' },
     customer: { name: me.name, phone: '' },
     address: { name: me.name, line: me.address || 'Retailer order: delivery arranged on WhatsApp', city: '', state: '', pin: '' },

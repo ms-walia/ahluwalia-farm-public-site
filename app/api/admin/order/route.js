@@ -3,9 +3,10 @@ import { isAdmin } from '@/lib/server/session';
 import { getOrder, updateOrder } from '@/lib/server/store';
 import { shiprocketOn, createShipment, trackAwb } from '@/lib/server/shiprocket';
 import { clean } from '@/lib/clean';
-import { buildItems, editable, pack, textAdminEdit, textReply } from '@/lib/server/retailOrders';
+import { buildItems, editable, pack, textAdminEdit, textReply, textStatus, textPaid, STATUS_LABEL } from '@/lib/server/retailOrders';
 
-const STATUSES = ['placed', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
+const STATUSES = ['placed', 'paid', 'pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
+const entry = (type, text) => ({ at: new Date().toISOString(), by: 'admin', type, text });
 
 // Admin actions: { id, action: 'status' | 'mark-paid' | 'ship' | 'refresh-tracking', value? }
 export async function POST(req) {
@@ -16,7 +17,15 @@ export async function POST(req) {
 
   if (b.action === 'status') {
     if (!STATUSES.includes(b.value)) return json({ error: 'Unknown status.' }, 400);
+    if (order.kind === 'retail') { // each step is also written in the retailer's conversation and comes with a WhatsApp message
+      const next = await updateOrder(order.id, { status: b.value, thread: [...(order.thread || []), entry('status', 'Order status: ' + (STATUS_LABEL[b.value] || b.value))] });
+      return json({ order: next, whatsapp: pack(textStatus(next, b.value), null) });
+    }
     return json({ order: await updateOrder(order.id, { status: b.value }) });
+  }
+  if (b.action === 'mark-paid' && order.kind === 'retail') { // payment is separate from the order steps
+    const next = await updateOrder(order.id, { payment: { ...order.payment, status: 'paid' }, thread: [...(order.thread || []), entry('payment', 'Payment confirmed')] });
+    return json({ order: next, whatsapp: pack(textPaid(next), null) });
   }
   if (b.action === 'mark-paid') { // for WhatsApp orders paid by UPI / bank transfer outside the site
     return json({ order: await updateOrder(order.id, { status: 'paid', payment: { ...order.payment, status: 'paid' } }) });

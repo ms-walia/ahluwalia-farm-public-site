@@ -6,7 +6,6 @@ import PayBox from './PayBox';
 import { post } from './RetailProvider';
 
 const inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
-const STATUS = { placed: 'Live', paid: 'Live', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
 const when = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
 const openWa = (w) => { if (!w) return; const x = window.open(w.url, '_blank'); if (!x) location.href = w.url; };
 
@@ -26,12 +25,13 @@ function OrderCard({ o, reload }) {
 
   return (
     <li className={'rt-card rt-ord' + (o.live ? ' is-live' : '')}>
-      <div className="rt-hist__top"><b>{o.id}</b><span className={'rt-tag rt-tag--' + (o.live ? 'in' : 'plain')}>{STATUS[o.status] || o.status}</span></div>
+      <div className="rt-hist__top"><b>{o.id}</b><span className={'rt-tag rt-tag--' + (o.live ? 'in' : 'plain')}>{o.statusLabel}</span></div>
       <small>{when(o.createdAt)} · {Math.round((o.weightKg || 0) * 100) / 100} kg{o.bulk ? ' · 20 kg rate' : ''}</small>
+      {o.steps.length > 0 && <ol className="rt-steps" aria-label="Order progress">{o.steps.map((t) => <li key={t.key} className={t.done ? 'done' : ''}><i />{t.label}</li>)}</ol>}
       <ul className="rt-ord__items">{o.items.map((i) => <li key={i.id + i.grams}>{i.qty} × {i.name}, {i.size}</li>)}</ul>
-      <div className="rt-hist__tot">{inr(o.total)} <small>{o.paid ? 'Paid' : o.payMethod === 'cod' ? 'Cash on delivery' : 'Pay by UPI'}</small></div>
+      <div className="rt-hist__tot">{inr(o.total)} <small className={o.paid ? 'is-paid' : ''}>{o.paid ? 'Payment confirmed' : o.payMethod === 'cod' ? 'Cash on delivery' : 'Payment not confirmed yet'}</small></div>
 
-      {o.live && !o.review && o.payMethod !== 'cod' && !o.paid && <details className="rt-paydet"><summary>Pay by UPI</summary><PayBox amount={o.total} note={o.id} /></details>}
+      {o.status !== 'cancelled' && o.payMethod !== 'cod' && !o.paid && !o.review && <details className="rt-paydet"><summary>Pay by UPI and send the screenshot</summary><PayBox amount={o.total} note={o.id} orderId={o.id} /></details>}
 
       {o.review && (
         <div className="rt-review" role="alert">

@@ -1,4 +1,5 @@
 import './shop.css';
+import './nav.css';
 import { SITE_URL } from '@/lib/config/site';
 
 export const metadata = {

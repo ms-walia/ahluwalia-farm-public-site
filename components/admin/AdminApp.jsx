@@ -5,8 +5,11 @@ import ItemsEditor from '@/components/ItemsEditor';
 
 const inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const FLOW = ['placed', 'paid', 'packed', 'shipped', 'delivered'];
-const ALL = [...FLOW, 'cancelled'];
-const LABEL = { placed: 'New', paid: 'Paid', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
+const RFLOW = ['pending', 'confirmed', 'packed', 'shipped', 'delivered']; // retailer orders
+const ALL = ['pending', 'confirmed', 'placed', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
+const RLABEL = { pending: 'Confirmation pending', confirmed: 'Confirmed', packed: 'Packing', shipped: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
+const RNEXT = { pending: 'confirmed', placed: 'confirmed', paid: 'confirmed', confirmed: 'packed', packed: 'shipped', shipped: 'delivered' };
+const LABEL = { pending: 'Confirmation pending', confirmed: 'Confirmed', placed: 'New', paid: 'Paid', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
 const NEXT = { placed: 'packed', paid: 'packed', packed: 'shipped', shipped: 'delivered' };
 const IST = { timeZone: 'Asia/Kolkata' };
 const sameDay = (a, b) => new Date(a).toLocaleDateString('en-IN', IST) === new Date(b).toLocaleDateString('en-IN', IST);
@@ -27,7 +30,7 @@ const whenAt = (iso) => new Date(iso).toLocaleString('en-IN', { ...IST, dateStyl
 function RetailPanel({ o, reload, setToast }) {
   const [edit, setEdit] = useState(null); const [note, setNote] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [open, setOpen] = useState(false);
   const thread = o.thread || [], last = thread[thread.length - 1];
-  const live = ['placed', 'paid'].includes(o.status);
+  const live = ['pending', 'confirmed', 'placed', 'paid'].includes(o.status);
   async function run(body) {
     setBusy(true);
     const r = await post('/api/admin/order', { id: o.id, ...body });
@@ -87,7 +90,7 @@ export default function AdminApp({ loggedIn }) {
   }
   async function act(id, action, value, extra = {}) {
     const r = await post('/api/admin/order', { id, action, value, ...extra });
-    if (!r.ok) setToast(r.data.error || 'That did not work.'); else { setToast('Saved'); load(); }
+    if (!r.ok) setToast(r.data.error || 'That did not work.'); else { setToast(r.data.whatsapp ? 'Saved. WhatsApp opens so you can tell the retailer.' : 'Saved'); load(); if (r.data.whatsapp) openWa(r.data.whatsapp); }
   }
   async function logout() { await post('/api/admin/logout'); setAuthed(false); setData(null); }
 
@@ -108,7 +111,7 @@ export default function AdminApp({ loggedIn }) {
       if (who === 'retail' && !o.retailer) return false;
       if (who === 'customer' && o.retailer) return false;
       if (st === 'open' && ['delivered', 'cancelled'].includes(o.status)) return false;
-      if (st !== 'open' && st !== 'all' && o.status !== st) return false;
+      if (st !== 'open' && st !== 'all' && (['placed', 'paid'].includes(o.status) && o.retailer ? 'pending' : o.status) !== st) return false;
       if (!k) return true;
       return [o.id, o.retailer?.name, o.customer?.name, o.customer?.phone, o.address?.city].some((x) => String(x || '').toLowerCase().includes(k));
     });
@@ -164,7 +167,7 @@ export default function AdminApp({ loggedIn }) {
           <label className="ad-search"><Icon d={I.search} size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order, name, phone" /></label>
         </section>
         <div className="ad-chips" role="tablist" aria-label="Status">
-          {[['open', 'To do'], ['all', 'All'], ...ALL.map((x) => [x, LABEL[x]])].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={st === k} className={st === k ? 'is-on' : ''} onClick={() => setSt(k)}>{l}</button>)}
+          {[['open', 'To do'], ['all', 'All'], ...ALL.filter((x) => !['placed', 'paid'].includes(x)).map((x) => [x, LABEL[x]])].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={st === k} className={st === k ? 'is-on' : ''} onClick={() => setSt(k)}>{l}</button>)}
         </div>
 
         {!data && <p className="ad-empty">Loading orders…</p>}
@@ -172,14 +175,14 @@ export default function AdminApp({ loggedIn }) {
 
         <ul className="ad-list">
           {shown.map((o) => {
-            const next = NEXT[o.status], ret = !!o.retailer;
+            const ret = !!o.retailer, next = (ret ? RNEXT : NEXT)[o.status], flow = ret ? RFLOW : FLOW, lab = (x) => (ret ? RLABEL[x] : null) || LABEL[x] || x, stage = ret && ['placed', 'paid'].includes(o.status) ? 'pending' : o.status;
             const name = ret ? o.retailer.name : o.customer.name, phone = o.customer.phone;
             const addr = ret ? (o.retailer.address || 'Delivery on WhatsApp') : [o.address.line, o.address.city, o.address.state, o.address.pin].filter(Boolean).join(', ');
-            const step = FLOW.indexOf(o.status);
+            const step = flow.indexOf(stage);
             return (
               <li key={o.id} className={'ad-order st-' + o.status}>
                 <div className="ad-order__top">
-                  <div className="ad-order__id"><b>{o.id}</b>{ret && <span className="ad-tag ad-tag--ret">Retailer</span>}{ret && o.review && <span className="ad-tag st-tag-shipped">Waiting for retailer</span>}{ret && !o.review && (o.thread || []).at(-1)?.by === 'retailer' && (o.thread || []).at(-1)?.type !== 'placed' && <span className="ad-tag st-tag-paid">Retailer message</span>}<span className={'ad-tag st-tag-' + o.status}>{LABEL[o.status] || o.status}</span></div>
+                  <div className="ad-order__id"><b>{o.id}</b>{ret && <span className="ad-tag ad-tag--ret">Retailer</span>}{ret && o.review && <span className="ad-tag st-tag-shipped">Waiting for retailer</span>}{ret && !o.review && (o.thread || []).at(-1)?.by === 'retailer' && (o.thread || []).at(-1)?.type !== 'placed' && <span className="ad-tag st-tag-paid">Retailer message</span>}<span className={'ad-tag st-tag-' + o.status}>{lab(stage)}</span></div>
                   <div className="ad-order__total"><b>{inr(o.totals.total)}</b><small>{ago(o.createdAt)}</small></div>
                 </div>
                 <div className="ad-order__who">
@@ -189,17 +192,17 @@ export default function AdminApp({ loggedIn }) {
                 <ul className="ad-items">{o.items.map((i, n) => <li key={n}><span>{i.qty}×</span> {i.name} <em>{i.size}</em></li>)}</ul>
                 <div className="ad-meta">
                   <span>{o.totals.weightKg.toFixed(2)} kg</span>
-                  <span className={'ad-pay ' + (o.payment.status === 'paid' ? 'paid' : '')}>{o.payment.method === 'cod' ? 'Cash on delivery' : o.payment.method === 'upi' ? 'UPI' : o.payment.method} · {o.payment.status}</span>
+                  <span className={'ad-pay ' + (o.payment.status === 'paid' ? 'paid' : '')}>{o.payment.method === 'cod' ? 'Cash on delivery' : o.payment.method === 'upi' ? 'UPI' : o.payment.method} · {o.payment.status === 'paid' ? 'payment confirmed' : 'payment not confirmed'}</span>
                   {o.shipment?.awb && <span>AWB {o.shipment.awb}</span>}
                   {o.notes && <span className="ad-note">“{o.notes}”</span>}
                 </div>
                 {ret && <RetailPanel o={o} reload={load} setToast={setToast} />}
                 {o.status !== 'cancelled' && (
-                  <ol className="ad-steps" aria-label="Progress">{FLOW.map((f, i) => <li key={f} className={(f === 'paid' ? o.payment.status === 'paid' : i <= step) ? 'done' : ''}><i />{LABEL[f]}</li>)}</ol>
+                  <ol className="ad-steps" aria-label="Progress">{flow.map((f, i) => <li key={f} className={(!ret && f === 'paid' ? o.payment.status === 'paid' : i <= step) ? 'done' : ''}><i />{lab(f)}</li>)}</ol>
                 )}
                 <div className="ad-actions">
-                  {next && <button type="button" className="ad-btn ad-btn--sm" onClick={() => act(o.id, 'status', next)}>Mark as {LABEL[next].toLowerCase()}</button>}
-                  {o.payment.status !== 'paid' && o.status !== 'cancelled' && <button type="button" className="ad-btn ad-btn--sm ad-btn--ghost" onClick={() => act(o.id, 'mark-paid')}>Mark as paid</button>}
+                  {next && <button type="button" className="ad-btn ad-btn--sm" onClick={() => act(o.id, 'status', next)}>{ret ? (next === 'confirmed' ? 'Confirm order' : 'Mark as ' + lab(next).toLowerCase()) : 'Mark as ' + LABEL[next].toLowerCase()}</button>}
+                  {o.payment.status !== 'paid' && o.status !== 'cancelled' && <button type="button" className="ad-btn ad-btn--sm ad-btn--ghost" onClick={() => act(o.id, 'mark-paid')}>{ret ? 'Confirm payment' : 'Mark as paid'}</button>}
                   {!ret && <button type="button" className="ad-btn ad-btn--sm ad-btn--ghost" onClick={() => act(o.id, 'ship')} disabled={!s?.shiprocket || !!o.shipment?.shiprocketOrderId} title={s?.shiprocket ? '' : 'Connect Shiprocket first'}>{o.shipment?.shiprocketOrderId ? 'In Shiprocket' : 'Create shipment'}</button>}
                   {awb[o.id] === undefined
                     ? <button type="button" className="ad-btn ad-btn--sm ad-btn--ghost" onClick={() => setAwb((a) => ({ ...a, [o.id]: o.shipment?.awb || '' }))}>{o.shipment?.awb ? 'Edit tracking' : 'Add tracking'}</button>
@@ -208,7 +211,7 @@ export default function AdminApp({ loggedIn }) {
                         <button className="ad-btn ad-btn--sm" type="submit">Save</button>
                       </form>}
                   <a className="ad-btn ad-btn--sm ad-btn--ghost" href={'/order/' + o.id} target="_blank" rel="noopener"><Icon d={I.link} size={16} /> Page</a>
-                  <select aria-label="Change status" value={o.status} onChange={(e) => act(o.id, 'status', e.target.value)}>{[...new Set([o.status, ...ALL])].map((x) => <option key={x} value={x}>{LABEL[x] || x}</option>)}</select>
+                  <select aria-label="Change status" value={stage} onChange={(e) => act(o.id, 'status', e.target.value)}>{[...new Set([stage, ...(ret ? [...RFLOW, 'cancelled'] : ALL.filter((x) => !['pending', 'confirmed'].includes(x)))])].map((x) => <option key={x} value={x}>{lab(x)}</option>)}</select>
                 </div>
               </li>
             );

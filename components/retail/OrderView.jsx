@@ -34,9 +34,9 @@ export default function OrderView() {
     <section className="rt-card rt-done">
       <h1>Order sent</h1>
       <p className="rt-lead">Your order number is <b>{done.id}</b>. WhatsApp should have opened with your order ready to send. Press send there so we get it.</p>
-      {done.payMethod === 'cod' ? <p className="rt-lead">You chose <b>cash on delivery</b>. Pay when the order reaches you.</p> : <PayBox amount={done.total} note={done.id} />}
+      {done.payMethod === 'cod' ? <p className="rt-lead">You chose <b>cash on delivery</b>. Pay when the order reaches you.</p> : <PayBox amount={done.total} note={done.id} orderId={done.id} />}
       <pre>{done.whatsapp.text}</pre>
-      <div className="rt-cta"><a className="rt-btn" href={done.whatsapp.url} target="_blank" rel="noopener">Open WhatsApp again</a><Link className="rt-btn rt-btn--ghost" href="/retail/orders">See past orders</Link><Link className="rt-btn rt-btn--ghost" href="/retail/pay">Payment page</Link></div>
+      <div className="rt-cta"><a className="rt-btn" href={done.whatsapp.url} target="_blank" rel="noopener">Open WhatsApp again</a><Link className="rt-btn rt-btn--ghost" href="/retail/orders">See past orders</Link></div>
     </section>
   );
 
