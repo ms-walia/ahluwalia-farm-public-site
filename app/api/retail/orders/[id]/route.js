@@ -1,3 +1,4 @@
+import { outIds } from '@/lib/server/stock';
 import { notifyAdmin } from '@/lib/server/push';
 import { json, readJson } from '@/lib/server/http';
 import { limited } from '@/lib/server/limit';
@@ -22,7 +23,7 @@ export async function POST(req, { params }) {
   if (b.action === 'edit') {
     if (!editable(o)) return json({ error: 'This order is already being packed, so it cannot be changed. Message us on WhatsApp.' }, 409);
     if (o.review) return json({ error: 'We changed this order. Please accept or reject our change first.' }, 409);
-    const built = buildItems(b.items);
+    const built = buildItems(b.items, await outIds());
     if (built.error) return json({ error: built.error }, 400);
     const next = await updateOrder(o.id, { items: built.items, totals: built.totals, notes: clean(b.notes, 200), revision: (o.revision || 0) + 1, thread: [...thread, note('retailer', 'edit', 'Order changed. New total: ₹' + Math.round(built.totals.total).toLocaleString('en-IN'))] });
     notifyAdmin({ title: 'Order changed', body: o.retailer.name + ' changed ' + o.id + '. New total Rs ' + Math.round(next.totals.total).toLocaleString('en-IN'), tag: o.id });

@@ -1650,3 +1650,6 @@ html.is-phone #lineup, html.is-phone #zones, html.is-phone #faq { padding-top: 6
 
 /* "One farm, nine picks" block is hidden for now. Delete this one rule to show it again. */
 #opening .op-two { display: none; }
+
+#lineup .lu-out{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;background:#a33;color:#fff;font-size:.85em;font-weight:600}
+#lineup .lu-row.is-out .lu-face{filter:grayscale(.8);opacity:.7}

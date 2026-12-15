@@ -1,3 +1,4 @@
+import { cartStockError, outIds } from '@/lib/server/stock';
 import { notifyAdmin } from '@/lib/server/push';
 import { json, readJson } from '@/lib/server/http';
 import { getUser } from '@/lib/server/session';
@@ -37,6 +38,7 @@ export async function POST(req) {
   if (error) return json({ error }, 400);
   let cart;
   try { cart = priceCart(b.items); } catch (e) { return json({ error: e.message }, 400); }
+  { const se = cartStockError(cart.lines, await outIds()); if (se) return json({ error: se }, 409); }
 
   const q = await quoteDelivery({ pin: address.pin, subtotal: cart.subtotal, weightKg: cart.weightKg });
   if (!q.serviceable) return json({ error: 'Sorry, we cannot deliver to ' + address.pin + ' yet. WhatsApp us and we will try to arrange it.' }, 422);

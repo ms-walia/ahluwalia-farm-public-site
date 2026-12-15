@@ -1,3 +1,4 @@
+import { cartStockError, outIds } from '@/lib/server/stock';
 import { json, readJson } from '@/lib/server/http';
 import { priceCart } from '@/lib/data/catalog';
 import { validPin } from '@/lib/clean';
@@ -11,6 +12,7 @@ export async function POST(req) {
   if (!b || !validPin(b.pin)) return json({ error: 'Enter a valid 6-digit pincode.' }, 400);
   let cart;
   try { cart = priceCart(b.items); } catch (e) { return json({ error: e.message }, 400); }
+  { const se = cartStockError(cart.lines, await outIds()); if (se) return json({ error: se }, 409); }
   const q = await quoteDelivery({ pin: String(b.pin).trim(), subtotal: cart.subtotal, weightKg: cart.weightKg });
   return json({ subtotal: cart.subtotal, mrpTotal: cart.mrpTotal, weightKg: cart.weightKg, delivery: q, total: cart.subtotal + q.pay });
 }

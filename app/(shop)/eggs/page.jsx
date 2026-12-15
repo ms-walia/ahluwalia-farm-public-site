@@ -1,3 +1,4 @@
+import { outIds } from '@/lib/server/stock';
 import Header from '../Header';
 import { SITE_URL, WA_NUMBER, PHONE_DISPLAY, FSSAI, INSTAGRAM } from '@/lib/config/site';
 import { EGGS } from '@/lib/data/eggs';
@@ -20,7 +21,10 @@ const FAQ = [
   ['Do you sell honey too?', 'Yes. Open the Honey tab at the top. Honey is delivered across India.'],
 ];
 
-export default function Page() {
+export const dynamic = 'force-dynamic';
+
+export default async function Page() {
+  const out = await outIds();
   return (
     <>
       <Header active="/eggs" />
@@ -50,7 +54,7 @@ export default function Page() {
                   <h3>{e.n} eggs</h3>
                   <p>{e.line}</p>
                   <ul className="gk-tick">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                  <a className="gk-btn" href={wa('Hello Ahluwalia Farm, I would like a carton of ' + e.n + ' eggs in Amritsar.')} target="_blank" rel="noopener">Order in Amritsar · ₹{e.price}</a>
+                  {out.includes('eggs-' + e.n) ? <span className="gk-btn gk-btn--off" aria-disabled="true">Out of stock</span> : <a className="gk-btn" href={wa('Hello Ahluwalia Farm, I would like a carton of ' + e.n + ' eggs in Amritsar.')} target="_blank" rel="noopener">Order in Amritsar · ₹{e.price}</a>}
                 </div>
               </article>
             ))}

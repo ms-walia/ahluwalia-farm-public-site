@@ -12,10 +12,11 @@ const TABS = [['honey', 'Honey'], ['gulkand', 'Gulkand'], ['eggs', 'Eggs'], ['al
 const cat = (p) => p.cat || (/honey/i.test(p.name) ? 'honey' : 'more');
 
 export default function ProductsView() {
-  const { priced, count } = useRetail();
+  const { priced, count, out: outIds } = useRetail();
   const [tab, setTab] = useState('honey');
   const list = RETAIL_PRODUCTS.filter((p) => tab === 'all' || cat(p) === tab);
-  const inStock = list.filter(orderable), out = list.filter((p) => !orderable(p));
+  const can = (p) => orderable(p) && !outIds.includes(p.id);
+  const inStock = list.filter(can), out = list.filter((p) => !can(p));
   return (
     <>
       <div className="rt-pagehead"><h1>Price list</h1><p className="rt-lead">Pick a pack size, then use + to add jars. Prices change to the {20} kg rate by themselves.</p></div>

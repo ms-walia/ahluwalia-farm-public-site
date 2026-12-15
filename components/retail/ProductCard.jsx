@@ -7,17 +7,17 @@ import { useRetail } from './RetailProvider';
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 
 export default function ProductCard({ p }) {
-  const { cart, setQty, priced } = useRetail();
+  const { cart, setQty, priced, out } = useRetail();
   const [grams, setGrams] = useState(packsFor(p).at(-1).grams);
-  const can = orderable(p);
+  const can = orderable(p) && !out.includes(p.id);
   const bulk = !!priced?.bulk;
   const key = p.id + ':' + grams, q = cart[key] || 0;
   const inBasket = packsFor(p).reduce((t, k) => t + (cart[p.id + ':' + k.grams] || 0), 0);
   return (
-    <article className={'rt-prod' + (can ? '' : p.ask ? ' is-ask' : ' is-out')}>
+    <article className={'rt-prod' + (can ? '' : p.ask && !out.includes(p.id) ? ' is-ask' : ' is-out')}>
       <div className="rt-prod__img">
         {p.images ? <div className="rt-prod__duo" role="img" aria-label={p.alt}>{p.images.map((m) => <figure key={m.src}><img src={m.src} alt="" width="400" height="400" loading="lazy" /><figcaption>{m.label}</figcaption></figure>)}</div> : p.image ? <img src={p.image} alt={p.alt} width="600" height="600" loading="lazy" /> : <div className="rt-prod__ph" aria-hidden="true"><span>{p.name}</span></div>}
-        {!can && <span className="rt-tag rt-tag--out">{p.ask ? 'Ask for rate' : 'Out of stock'}{p.note ? ' · ' + p.note : ''}</span>}
+        {!can && <span className="rt-tag rt-tag--out">{p.ask && !out.includes(p.id) ? 'Ask for rate' : 'Out of stock'}{p.note ? ' · ' + p.note : ''}</span>}
         {can && inBasket > 0 && <span className="rt-tag rt-tag--in">{inBasket} in order</span>}
       </div>
       <div className="rt-prod__body">

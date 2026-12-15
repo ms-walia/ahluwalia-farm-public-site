@@ -1,3 +1,4 @@
+import { outIds } from '@/lib/server/stock';
 import { notifyAdmin } from '@/lib/server/push';
 import { json, readJson } from '@/lib/server/http';
 import { limited } from '@/lib/server/limit';
@@ -21,7 +22,7 @@ export async function POST(req) {
   if (!b || !Array.isArray(b.items) || !b.items.length) return json({ error: 'Your order is empty.' }, 400);
   if (b.items.length > 40) return json({ error: 'Too many lines in one order.' }, 400);
 
-  const built = buildItems(b.items);
+  const built = buildItems(b.items, await outIds());
   if (built.error) return json({ error: built.error }, 400);
   const id = newOrderId();
   const reqId = clean(b.reqId, 60) || null;

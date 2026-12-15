@@ -1,3 +1,4 @@
+import { outIds } from '@/lib/server/stock';
 import Header from '../Header';
 import { SITE_URL, WA_NUMBER, PHONE_DISPLAY, FSSAI, INSTAGRAM } from '@/lib/config/site';
 
@@ -34,7 +35,10 @@ const FAQ = [
   ['Are you a shop or café wanting it in bulk?', 'Yes, we supply retail partners. Ask us on WhatsApp for the retailer login.'],
 ];
 
-export default function Page() {
+export const dynamic = 'force-dynamic';
+
+export default async function Page() {
+  const out = await outIds();
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: 'Honey Rose Gulkand', brand: { '@type': 'Brand', name: 'Ahluwalia Farm' }, description: DESC, image: [SITE_URL + '/images/gulkand-400-wide.webp', SITE_URL + '/images/gulkand-250-wide.webp'], url: SITE_URL + '/gulkand' };
   return (
     <>
@@ -70,7 +74,7 @@ export default function Page() {
                 <div className="gk-card__b">
                   <h3>{s.g}</h3>
                   <p>{s.line}</p>
-                  <a className="gk-btn" href={wa(s.msg)} target="_blank" rel="noopener">Ask price for {s.g}</a>
+                  {out.includes('gulkand-' + s.g.split(' ')[0]) ? <span className="gk-btn gk-btn--off" aria-disabled="true">Out of stock</span> : <a className="gk-btn" href={wa(s.msg)} target="_blank" rel="noopener">Ask price for {s.g}</a>}
                 </div>
               </article>
             ))}

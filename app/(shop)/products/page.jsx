@@ -1,3 +1,4 @@
+import { outIds } from '@/lib/server/stock';
 import Header from '../Header';
 import { SITE_URL, WA_NUMBER, FSSAI, INSTAGRAM } from '@/lib/config/site';
 import { HONEY, discounted } from '@/lib/data/catalog';
@@ -17,7 +18,10 @@ const honey = Object.entries(HONEY).map(([id, h]) => ({
   rows: Object.entries(h.mrp).map(([g, mrp]) => [SIZE[g], mrp, discounted(mrp)]),
 }));
 
-export default function Page() {
+export const dynamic = 'force-dynamic';
+
+export default async function Page() {
+  const out = await outIds();
   return (
     <>
       <Header active="/products" />
@@ -37,7 +41,7 @@ export default function Page() {
                 <div className="gk-pcard__b">
                   <h3>{p.name}</h3>
                   <ul className="gk-prices">{p.rows.map(([s, mrp, now]) => <li key={s}><span>{s}</span><span><s>{inr(mrp)}</s> <b>{inr(now)}</b></span></li>)}</ul>
-                  <a className="gk-btn gk-btn--sm" href={p.href}>{p.cta}</a>
+                  {out.includes(p.id) ? <span className="gk-btn gk-btn--sm gk-btn--off" aria-disabled="true">Out of stock</span> : <a className="gk-btn gk-btn--sm" href={p.href}>{p.cta}</a>}
                 </div>
               </article>
             ))}
@@ -52,7 +56,7 @@ export default function Page() {
               <div className="gk-pcard__b">
                 <h3>Honey Rose Gulkand</h3>
                 <ul className="gk-prices"><li><span>250 g</span><span>Ask on WhatsApp</span></li><li><span>400 g</span><span>Ask on WhatsApp</span></li></ul>
-                <a className="gk-btn gk-btn--sm" href="/gulkand">See gulkand</a>
+                {out.includes('gulkand-250') && out.includes('gulkand-400') ? <span className="gk-btn gk-btn--sm gk-btn--off" aria-disabled="true">Out of stock</span> : <a className="gk-btn gk-btn--sm" href="/gulkand">See gulkand</a>}
               </div>
             </article>
           </div>
@@ -67,7 +71,7 @@ export default function Page() {
                 <div className="gk-pcard__b">
                   <h3>{e.n} eggs</h3>
                   <ul className="gk-prices"><li><span>Carton</span><b>{inr(e.price)}</b></li><li><span>Delivery</span><span>Amritsar only</span></li></ul>
-                  <a className="gk-btn gk-btn--sm" href={wa('Hello Ahluwalia Farm, I would like a carton of ' + e.n + ' eggs in Amritsar.')} target="_blank" rel="noopener">Order on WhatsApp</a>
+                  {out.includes('eggs-' + e.n) ? <span className="gk-btn gk-btn--sm gk-btn--off" aria-disabled="true">Out of stock</span> : <a className="gk-btn gk-btn--sm" href={wa('Hello Ahluwalia Farm, I would like a carton of ' + e.n + ' eggs in Amritsar.')} target="_blank" rel="noopener">Order on WhatsApp</a>}
                 </div>
               </article>
             ))}

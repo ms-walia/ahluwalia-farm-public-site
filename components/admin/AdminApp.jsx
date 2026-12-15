@@ -28,6 +28,35 @@ const openWa = (w) => { if (!w) return; const x = window.open(w.url, '_blank'); 
 const whenAt = (iso) => new Date(iso).toLocaleString('en-IN', { ...IST, dateStyle: 'medium', timeStyle: 'short' });
 
 // Conversation, edit and reply for a retailer order.
+function StockPanel({ setToast }) {
+  const [items, setItems] = useState(null);
+  useEffect(() => { fetch('/api/admin/stock').then((r) => r.json()).then((d) => setItems(d.items || [])).catch(() => setItems([])); }, []);
+  async function flip(it) {
+    const next = !it.inStock;
+    setItems((l) => l.map((x) => (x.id === it.id ? { ...x, inStock: next } : x)));
+    const r = await post('/api/admin/stock', { id: it.id, inStock: next }).catch(() => null);
+    if (!r || !r.ok) { setItems((l) => l.map((x) => (x.id === it.id ? { ...x, inStock: !next } : x))); setToast('Could not save. Try again.'); return; }
+    setToast(it.name + (next ? ' is in stock' : ' is out of stock') + ' on the website and the retailer store.');
+  }
+  if (!items) return <section className="ad-stock"><p>Loading…</p></section>;
+  const groups = [...new Set(items.map((i) => i.group))];
+  return (
+    <section className="ad-stock" aria-label="Stock">
+      <p className="ad-stock__hint">Switch a product off and it shows as Out of stock on the website and in the retailer store, and it cannot be ordered online.</p>
+      {groups.map((g) => (
+        <div key={g} className="ad-stock__grp"><h3>{g}</h3>
+          {items.filter((i) => i.group === g).map((i) => (
+            <label key={i.id} className="ad-stock__row"><span>{i.name}</span>
+              <span className={'ad-stock__state' + (i.inStock ? ' is-in' : '')}>{i.inStock ? 'In stock' : 'Out of stock'}</span>
+              <input type="checkbox" role="switch" checked={i.inStock} onChange={() => flip(i)} aria-label={i.name + ' in stock'} />
+            </label>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function RetailPanel({ o, reload, setToast }) {
   const [edit, setEdit] = useState(null); const [note, setNote] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [open, setOpen] = useState(false);
   const thread = o.thread || [], last = thread[thread.length - 1];
@@ -70,6 +99,7 @@ export default function AdminApp({ loggedIn }) {
   const [pw, setPw] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const [data, setData] = useState(null); const [toast, setToast] = useState(''); const [loading, setLoading] = useState(false);
   const [who, setWho] = useState('all'); const [st, setSt] = useState('open'); const [q, setQ] = useState('');
+  const [showStock, setShowStock] = useState(false);
   const [awb, setAwb] = useState({}); // id -> text while editing
 
   const load = useCallback(async () => {
@@ -139,6 +169,7 @@ export default function AdminApp({ loggedIn }) {
           <div className="ad-brand"><img src="/images/farm-logo.webp" alt="" width="40" height="40" /><div><b>Ahluwalia Farm</b><small>Admin · Orders</small></div></div>
           <div className="ad-head__act">
             <button type="button" className="ad-icon" onClick={load} aria-label="Refresh orders" disabled={loading}><span className={loading ? 'spin' : ''}><Icon d={I.refresh} /></span></button>
+            <button type="button" className={'ad-icon ad-stockbtn' + (showStock ? ' is-on' : '')} onClick={() => setShowStock((v) => !v)} aria-label="Stock" aria-pressed={showStock} title="Stock">Stock</button>
             <NotifyButton setToast={setToast} />
             <button type="button" className="ad-icon" onClick={logout} aria-label="Sign out"><Icon d={I.out} /></button>
           </div>
@@ -146,6 +177,7 @@ export default function AdminApp({ loggedIn }) {
       </header>
 
       <main className="ad-main">
+        {showStock && <StockPanel setToast={setToast} />}
         <section className="ad-stats" aria-label="Summary">
           <div className="ad-stat ad-stat--gold"><small>Orders today</small><b>{stats.todayN}</b><span>{inr(stats.todayRev)} today</span></div>
           <div className="ad-stat"><small>To do</small><b>{stats.open}</b><span>not delivered yet</span></div>
@@ -155,7 +187,7 @@ export default function AdminApp({ loggedIn }) {
 
         {s && (
           <section className="ad-conn" aria-label="Connections">
-            <span className={'ad-dot ' + (s.store === 'upstash' ? 'ok' : 'warn')}>{s.store === 'upstash' ? 'Orders saved in database' : 'Orders in memory only: add the database keys'}</span>
+            <span className={'ad-dot ' + (s.store === 'upstash' || s.store === 'mysql' ? 'ok' : 'warn')}>{s.store === 'upstash' || s.store === 'mysql' ? 'Orders saved in database' : 'Orders in memory only: add the database keys'}</span>
             <span className={'ad-dot ' + (s.razorpay ? 'ok' : '')}>Razorpay {s.razorpay ? 'on' : 'off'}</span>
             <span className={'ad-dot ' + (s.shiprocket ? 'ok' : '')}>Shiprocket {s.shiprocket ? 'on' : 'off'}</span>
             <span className={'ad-dot ' + (!s.demoLogin ? 'ok' : 'warn')}>{s.demoLogin ? 'Demo login code on' : 'Real login'}</span>

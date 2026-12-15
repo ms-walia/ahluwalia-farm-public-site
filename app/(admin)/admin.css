@@ -100,3 +100,10 @@ img{display:block}
 .ad-reply{display:flex;gap:8px}
 
 .ad-notify.is-on{color:var(--gold,#fab839)}
+
+.ad-stockbtn{width:auto;padding:0 14px;font:600 14px var(--font)}.ad-stockbtn.is-on{background:#fff;color:var(--green)}
+.ad-stock{background:#fff;border-radius:16px;padding:16px;display:grid;gap:14px;box-shadow:0 1px 6px rgb(0 0 0 / .08)}
+.ad-stock__hint{margin:0;color:var(--muted);font-size:14px}.ad-stock__grp h3{margin:0 0 6px;font-size:15px;color:var(--green)}
+.ad-stock__row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;min-height:48px;border-top:1px solid #eee6d2;cursor:pointer}
+.ad-stock__state{font-size:13px;font-weight:600;color:#a33}.ad-stock__state.is-in{color:#3c7a2e}
+.ad-stock__row input{width:44px;height:26px;accent-color:var(--green)}
