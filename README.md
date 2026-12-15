@@ -55,3 +55,9 @@ Real keys live only in host environment variables or `.env.local`. `.gitignore` 
 - `components/CartApp.jsx` composes `components/cart/*` (cart lines, address panel with pincode autofill, payment and notes, order sent, `submitOrder.js` helper).
 - `/api/pincode` is the only place the postal service is called (5 s timeout, rate limited). If it is down the customer types city and state.
 - `/api/order` accepts a `reqId`: the same checkout sent twice returns the first order instead of creating another.
+
+## Retailer store (/retail)
+
+Not linked from the public site and kept out of search. Each retailer logs in with a username and password and sees the wholesale price list from `lib/data/retail.js` (edit that file to change prices or mark an item in or out of stock). Prices are always worked out on the server. A total of 20 kg or more, any mix of flavours, gets the lower per-kg rate. Orders are saved and appear in `/ansh` marked RETAILER; the retailer sends the order on WhatsApp.
+
+Logins live in the `RETAIL_LOGINS` setting on the host (salted hashes, never in the code). To add or reset a retailer: `node scripts/retail-login.mjs "Name" username`, give them the printed password, and add the printed entry to `RETAIL_LOGINS` (join entries with `;`), then redeploy. Password pattern: `Ahl-<FirstName>-<8 random characters>`.

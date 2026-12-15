@@ -50,9 +50,9 @@ export default function AdminApp({ loggedIn }) {
             <h2>{o.id} · {inr(o.totals.total)}</h2>
             <span className="row"><span className={'badge ' + (o.payment.status === 'paid' ? 'ok' : '')}>{o.payment.method} · {o.payment.status}</span><span className="badge">{o.status}</span></span>
           </div>
-          <p className="note">{new Date(o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · {o.customer.name} · +91 {o.customer.phone}</p>
+          <p className="note">{new Date(o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · {o.retailer ? 'RETAILER: ' + o.retailer.name + (o.retailer.address ? ', ' + o.retailer.address : '') : o.customer.name + ' · +91 ' + o.customer.phone}</p>
           <p className="note">{o.items.map((i) => i.name + ' ' + i.size + ' × ' + i.qty).join(', ')}</p>
-          <p className="note">{o.address.name}, {o.address.line}, {o.address.city}, {o.address.state} {o.address.pin} · {o.totals.weightKg.toFixed(1)} kg</p>
+          <p className="note">{o.retailer ? o.address.line : o.address.name + ', ' + o.address.line + ', ' + o.address.city + ', ' + o.address.state + ' ' + o.address.pin} · {o.totals.weightKg.toFixed(1)} kg</p>
           {o.notes && <p className="note">Notes: {o.notes}</p>}
           <div className="row">
             <select style={{ width: 'auto' }} value={o.status} onChange={(e) => act(o.id, 'status', e.target.value)}>{[...new Set([o.status, ...STATUSES])].map((x) => <option key={x}>{x}</option>)}</select>
