@@ -11,7 +11,7 @@ export const metadata = {
   robots: { index: false, follow: false },
   manifest: '/retail.webmanifest',
   appleWebApp: { capable: true, title: 'Farm Retail', statusBarStyle: 'default' },
-  icons: { icon: [{ url: '/icon.png', type: 'image/png', sizes: '512x512' }, { url: '/favicon.ico', sizes: '48x48' }], apple: '/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.png', type: 'image/png', sizes: '512x512' }, { url: '/favicon.ico', sizes: '48x48' }], apple: '/admin-apple-touch.png' },
 };
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#46593B' };
 export const dynamic = 'force-dynamic';
