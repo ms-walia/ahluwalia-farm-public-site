@@ -9,13 +9,13 @@ import BulkMeter from './BulkMeter';
 
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 
-const TABS = [['honey', 'Honey'], ['gulkand', 'Gulkand'], ['eggs', 'Eggs'], ['more', 'Other']];
+const TABS = [['honey', 'Honey'], ['gulkand', 'Gulkand'], ['eggs', 'Eggs'], ['all', 'All products']];
 const cat = (p) => (p.id === 'gulkand' ? 'gulkand' : /honey/i.test(p.name) ? 'honey' : 'more');
 
 export default function ProductsView() {
   const { priced, count } = useRetail();
   const [tab, setTab] = useState('honey');
-  const list = RETAIL_PRODUCTS.filter((p) => cat(p) === tab);
+  const list = RETAIL_PRODUCTS.filter((p) => tab === 'all' || cat(p) === tab);
   const inStock = list.filter(orderable), out = list.filter((p) => !orderable(p));
   return (
     <>
