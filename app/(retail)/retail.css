@@ -164,6 +164,7 @@ input:focus,textarea:focus{border-color:var(--green)}
 .rt-math div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
 .rt-math div:first-child{border-top:0}.rt-math dt{color:var(--muted)}.rt-math dd{margin:0;font-weight:600}
 .rt-math__you{background:var(--cream2)}.rt-math__you dd{color:var(--green);font-size:20px}
-.rt-math div:nth-child(n+3) dd{color:var(--wa)}
 .rt-math dd em,.rt-sum dd em{font-style:normal;font-size:13px;font-weight:600;background:var(--gold);color:var(--ink);padding:2px 8px;border-radius:99px;margin-left:6px;white-space:nowrap}
-.rt-math div:nth-child(n+3) dd{color:var(--wa)}
+.rt-math div:nth-child(3) dd,.rt-math__sellp dd{color:var(--wa)}
+.rt-math__sell{background:var(--cream2)}.rt-math__sell dd{color:var(--green);font-size:20px}
+.rt-sum dl div:nth-child(4) dd,.rt-sum dl div:nth-child(6) dd{color:var(--wa)}

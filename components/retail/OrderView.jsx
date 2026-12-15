@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { PACKS, findRetail } from '@/lib/data/retail';
+import { SELL_DISCOUNT, PACKS, findRetail } from '@/lib/data/retail';
 import { useRetail, post } from './RetailProvider';
 import BulkMeter from './BulkMeter';
 
@@ -13,6 +13,7 @@ export default function OrderView() {
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState(null);
   const reqId = useRef(null);
+  const jars = lines.reduce((t, l) => t + l.qty, 0);
 
   async function place() {
     setErr('');
@@ -72,6 +73,8 @@ export default function OrderView() {
           <div><dt>Rate</dt><dd>{priced.bulk ? '20 kg rate' : 'Below 20 kg'}</dd></div>
           <div><dt>Total MRP</dt><dd><s>{inr(priced.mrpTotal)}</s> <em>{(priced.mrpTotal ? ((priced.mrpTotal - priced.subtotal) / priced.mrpTotal) * 100 : 0).toFixed(1)}% off</em></dd></div>
           <div><dt>Your profit at MRP</dt><dd>{inr(priced.mrpTotal - priced.subtotal)} <em>{(priced.subtotal ? ((priced.mrpTotal - priced.subtotal) / priced.subtotal) * 100 : 0).toFixed(1)}% profit</em></dd></div>
+          <div><dt>Sell at (₹{SELL_DISCOUNT} off each jar)</dt><dd>{inr(priced.mrpTotal - SELL_DISCOUNT * jars)}</dd></div>
+          <div><dt>Profit when sold</dt><dd>{inr(priced.mrpTotal - SELL_DISCOUNT * jars - priced.subtotal)} <em>{(priced.subtotal ? ((priced.mrpTotal - SELL_DISCOUNT * jars - priced.subtotal) / priced.subtotal) * 100 : 0).toFixed(1)}% profit</em></dd></div>
           <div className="rt-grand"><dt>Your total</dt><dd>{inr(priced.subtotal)}</dd></div>
         </dl>
         <p className="rt-fine">Delivery is arranged with you on WhatsApp. {priced.bulk ? 'Delivery by us.' : 'Orders below 20 kg: delivery is arranged separately.'}</p>
