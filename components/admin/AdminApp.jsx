@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PasswordInput from '@/components/PasswordInput';
+import ItemsEditor from '@/components/ItemsEditor';
 
 const inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const FLOW = ['placed', 'paid', 'packed', 'shipped', 'delivered'];
@@ -18,6 +19,47 @@ const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Typ
 
 function Icon({ d, size = 20 }) { return <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>; }
 const I = { refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7', out: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3', wa: 'M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7L4 20z', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1' };
+
+const openWa = (w) => { if (!w) return; const x = window.open(w.url, '_blank'); if (!x) location.href = w.url; };
+const whenAt = (iso) => new Date(iso).toLocaleString('en-IN', { ...IST, dateStyle: 'medium', timeStyle: 'short' });
+
+// Conversation, edit and reply for a retailer order.
+function RetailPanel({ o, reload, setToast }) {
+  const [edit, setEdit] = useState(null); const [note, setNote] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [open, setOpen] = useState(false);
+  const thread = o.thread || [], last = thread[thread.length - 1];
+  const live = ['placed', 'paid'].includes(o.status);
+  async function run(body) {
+    setBusy(true);
+    const r = await post('/api/admin/order', { id: o.id, ...body });
+    setBusy(false);
+    if (!r.ok) { setToast(r.data.error || 'That did not work.'); return false; }
+    setToast('Saved. WhatsApp opens so you can send it.'); openWa(r.data.whatsapp); reload(); return true;
+  }
+  return (
+    <div className="ad-conv">
+      {o.review && <p className="ad-flag ad-flag--wait">You changed this order. Waiting for the retailer to accept or reject.</p>}
+      {!o.review && last && last.by === 'retailer' && last.type !== 'placed' && <p className="ad-flag">New from the retailer: {last.text}</p>}
+      {edit ? (
+        <div className="ad-edit">
+          <b>Change this order</b>
+          <ItemsEditor value={edit} onChange={setEdit} />
+          <label>Note to the retailer (optional)<input value={note} maxLength="300" onChange={(e) => setNote(e.target.value)} /></label>
+          <div className="ad-actions"><button className="ad-btn ad-btn--sm" disabled={busy || !edit.length} onClick={async () => { if (await run({ action: 'retail-edit', items: edit, note })) { setEdit(null); setNote(''); } }}>Save and send on WhatsApp</button><button className="ad-btn ad-btn--sm ad-btn--ghost" onClick={() => setEdit(null)}>Cancel</button></div>
+        </div>
+      ) : live && !o.review ? <button type="button" className="ad-btn ad-btn--sm ad-btn--ghost" onClick={() => setEdit(o.items.map((i) => ({ id: i.id, grams: i.grams, qty: i.qty })))}>Edit order</button> : null}
+      <button type="button" className="ad-linkbtn" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Hide conversation' : 'Conversation (' + thread.length + ')'}</button>
+      {open && (
+        <div className="ad-thread">
+          <ol>{thread.map((t, n) => <li key={n} className={'by-' + t.by}><small>{t.by === 'admin' ? 'You' : 'Retailer'} · {whenAt(t.at)}</small><p>{t.text}</p></li>)}</ol>
+          <form className="ad-reply" onSubmit={async (e) => { e.preventDefault(); if (msg.trim() && await run({ action: 'reply', text: msg })) setMsg(''); }}>
+            <input value={msg} maxLength="300" onChange={(e) => setMsg(e.target.value)} placeholder="Reply to the retailer" aria-label="Reply to the retailer" />
+            <button className="ad-btn ad-btn--sm" type="submit" disabled={busy || !msg.trim()}>Reply</button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AdminApp({ loggedIn }) {
   const [authed, setAuthed] = useState(loggedIn);
@@ -137,7 +179,7 @@ export default function AdminApp({ loggedIn }) {
             return (
               <li key={o.id} className={'ad-order st-' + o.status}>
                 <div className="ad-order__top">
-                  <div className="ad-order__id"><b>{o.id}</b>{ret && <span className="ad-tag ad-tag--ret">Retailer</span>}<span className={'ad-tag st-tag-' + o.status}>{LABEL[o.status] || o.status}</span></div>
+                  <div className="ad-order__id"><b>{o.id}</b>{ret && <span className="ad-tag ad-tag--ret">Retailer</span>}{ret && o.review && <span className="ad-tag st-tag-shipped">Waiting for retailer</span>}{ret && !o.review && (o.thread || []).at(-1)?.by === 'retailer' && (o.thread || []).at(-1)?.type !== 'placed' && <span className="ad-tag st-tag-paid">Retailer message</span>}<span className={'ad-tag st-tag-' + o.status}>{LABEL[o.status] || o.status}</span></div>
                   <div className="ad-order__total"><b>{inr(o.totals.total)}</b><small>{ago(o.createdAt)}</small></div>
                 </div>
                 <div className="ad-order__who">
@@ -151,6 +193,7 @@ export default function AdminApp({ loggedIn }) {
                   {o.shipment?.awb && <span>AWB {o.shipment.awb}</span>}
                   {o.notes && <span className="ad-note">“{o.notes}”</span>}
                 </div>
+                {ret && <RetailPanel o={o} reload={load} setToast={setToast} />}
                 {o.status !== 'cancelled' && (
                   <ol className="ad-steps" aria-label="Progress">{FLOW.map((f, i) => <li key={f} className={(f === 'paid' ? o.payment.status === 'paid' : i <= step) ? 'done' : ''}><i />{LABEL[f]}</li>)}</ol>
                 )}

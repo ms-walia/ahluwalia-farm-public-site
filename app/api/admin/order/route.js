@@ -2,13 +2,15 @@ import { json, readJson } from '@/lib/server/http';
 import { isAdmin } from '@/lib/server/session';
 import { getOrder, updateOrder } from '@/lib/server/store';
 import { shiprocketOn, createShipment, trackAwb } from '@/lib/server/shiprocket';
+import { clean } from '@/lib/clean';
+import { buildItems, editable, pack, textAdminEdit, textReply } from '@/lib/server/retailOrders';
 
 const STATUSES = ['placed', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
 
 // Admin actions: { id, action: 'status' | 'mark-paid' | 'ship' | 'refresh-tracking', value? }
 export async function POST(req) {
   if (!(await isAdmin())) return json({ error: 'Not allowed' }, 401);
-  const b = await readJson(req, 1000);
+  const b = await readJson(req, 6000);
   const order = await getOrder(b?.id);
   if (!order) return json({ error: 'Order not found.' }, 404);
 
@@ -36,6 +38,28 @@ export async function POST(req) {
   if (b.action === 'set-awb') {
     const awb = String(b.value ?? '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
     return json({ order: await updateOrder(order.id, { shipment: { ...(order.shipment || {}), awb: awb || null, courier: String(b.courier ?? '').slice(0, 40) || null } }) });
+  }
+  const note = (type, text) => ({ at: new Date().toISOString(), by: 'admin', type, text });
+  if (b.action === 'retail-edit') { // change a live retailer order; the retailer then accepts or rejects it
+    if (order.kind !== 'retail') return json({ error: 'Only retailer orders can be edited here.' }, 400);
+    if (!editable(order)) return json({ error: 'This order is already packed or closed, so it cannot be changed.' }, 409);
+    if (order.review) return json({ error: 'Your earlier change is still waiting for the retailer to accept or reject it.' }, 409);
+    const built = buildItems(b.items);
+    if (built.error) return json({ error: built.error }, 400);
+    const text = clean(b.note, 300);
+    const next = await updateOrder(order.id, {
+      items: built.items, totals: built.totals, revision: (order.revision || 0) + 1,
+      review: { at: new Date().toISOString(), prev: { items: order.items, totals: order.totals, notes: order.notes || '' } },
+      thread: [...(order.thread || []), note('admin_edit', 'We changed the order. New total: ₹' + Math.round(built.totals.total).toLocaleString('en-IN') + (text ? '. ' + text : ''))],
+    });
+    return json({ order: next, whatsapp: pack(textAdminEdit(next, order.totals.total, text), null) });
+  }
+  if (b.action === 'reply') {
+    if (order.kind !== 'retail') return json({ error: 'Only retailer orders have a conversation.' }, 400);
+    const text = clean(b.text, 300);
+    if (!text) return json({ error: 'Write a message first.' }, 400);
+    const next = await updateOrder(order.id, { thread: [...(order.thread || []), note('reply', text)] });
+    return json({ order: next, whatsapp: pack(textReply(next, 'admin', text), null) });
   }
   return json({ error: 'Unknown action.' }, 400);
 }
