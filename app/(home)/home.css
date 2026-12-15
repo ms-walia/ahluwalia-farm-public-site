@@ -1652,5 +1652,3 @@ html.is-phone #food .fd-wide, #food .fd-wide { }
 @media (max-width: 860px) { #food .fd-wide { display: none; } }
 html.is-phone #food .fd-wide { display: none; }
 html.is-phone #food .fd-head { grid-column: 1 / -1; }
-/* Four regions, one farm: on phones the brown section runs edge to edge, no green strip at the sides */
-@media (max-width: 860px) { #zones { margin-left: 0; margin-right: 0; } }
