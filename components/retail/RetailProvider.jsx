@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { priceRetail, findRetail } from '@/lib/data/retail';
+import { priceRetail, findRetail, packsFor } from '@/lib/data/retail';
 
 const Ctx = createContext(null);
 export const useRetail = () => useContext(Ctx);
@@ -24,7 +24,7 @@ export default function RetailProvider({ user, on, children }) {
 
   const setQty = useCallback((k, q) => setCart((c) => { const n = { ...c }; const v = Math.max(0, Math.min(500, Math.floor(q) || 0)); if (v) n[k] = v; else delete n[k]; return n; }), []);
   const clear = useCallback(() => setCart({}), []);
-  const lines = useMemo(() => Object.entries(cart).filter(([k, q]) => q > 0 && findRetail(k.split(':')[0])).map(([k, qty]) => { const [id, g] = k.split(':'); return { id, grams: Number(g), qty }; }), [cart]);
+  const lines = useMemo(() => Object.entries(cart).filter(([k, q]) => q > 0 && findRetail(k.split(':')[0]) && packsFor(findRetail(k.split(':')[0])).some((x) => x.grams === Number(k.split(':')[1]))).map(([k, qty]) => { const [id, g] = k.split(':'); return { id, grams: Number(g), qty }; }), [cart]);
   const priced = useMemo(() => (lines.length ? priceRetail(lines) : null), [lines]);
   const count = lines.reduce((t, l) => t + l.qty, 0);
   const logout = useCallback(async () => { await post('/api/retail/logout'); clear(); router.push('/retail'); router.refresh(); }, [router, clear]);

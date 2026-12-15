@@ -4,7 +4,7 @@ import { clean } from '@/lib/clean';
 import { WA_NUMBER } from '@/lib/config/site';
 import { getRetailer } from '@/lib/server/retailer';
 import { createOrder, getOrder, newOrderId, claimReq, releaseReq } from '@/lib/server/store';
-import { PACKS, BULK_KG, findRetail, orderable, priceRetail } from '@/lib/data/retail';
+import { packsFor, BULK_KG, findRetail, orderable, priceRetail } from '@/lib/data/retail';
 
 const inr = (n) => 'Rs ' + Math.round(n).toLocaleString('en-IN');
 
@@ -31,7 +31,7 @@ export async function POST(req) {
   for (const it of b.items) {
     const p = findRetail(String(it?.id)), grams = Number(it?.grams), qty = Number(it?.qty);
     if (!p || !orderable(p)) return json({ error: (p ? p.name : 'An item') + ' is not available right now.' }, 400);
-    if (!PACKS.some((k) => k.grams === grams)) return json({ error: 'Unknown pack size.' }, 400);
+    if (!packsFor(p).some((k) => k.grams === grams)) return json({ error: 'Unknown pack size.' }, 400);
     if (!Number.isInteger(qty) || qty < 1 || qty > 500) return json({ error: 'Quantities must be whole numbers from 1 to 500.' }, 400);
     const k = p.id + ':' + grams; merged.set(k, { id: p.id, grams, qty: (merged.get(k)?.qty || 0) + qty });
   }
