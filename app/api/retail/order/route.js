@@ -1,3 +1,4 @@
+import { notifyAdmin } from '@/lib/server/push';
 import { json, readJson } from '@/lib/server/http';
 import { limited } from '@/lib/server/limit';
 import { clean } from '@/lib/clean';
@@ -40,5 +41,6 @@ export async function POST(req) {
   };
   try { await createOrder(order); }
   catch (e) { console.error('RETAIL_ORDER_SAVE_FAILED', e.message); if (reqId) await releaseReq(reqId); return json({ error: 'We could not record your order just now. Please try again in a minute.' }, 503); }
+  notifyAdmin({ title: 'New retailer order', body: order.retailer.name + ' · Rs ' + Math.round(order.totals.total).toLocaleString('en-IN') + ' · ' + (order.payment?.method === 'cod' ? 'Cash on delivery' : 'UPI'), tag: order.id });
   return reply(order);
 }

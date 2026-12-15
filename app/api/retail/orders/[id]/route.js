@@ -1,3 +1,4 @@
+import { notifyAdmin } from '@/lib/server/push';
 import { json, readJson } from '@/lib/server/http';
 import { limited } from '@/lib/server/limit';
 import { clean } from '@/lib/clean';
@@ -24,6 +25,7 @@ export async function POST(req, { params }) {
     const built = buildItems(b.items);
     if (built.error) return json({ error: built.error }, 400);
     const next = await updateOrder(o.id, { items: built.items, totals: built.totals, notes: clean(b.notes, 200), revision: (o.revision || 0) + 1, thread: [...thread, note('retailer', 'edit', 'Order changed. New total: ₹' + Math.round(built.totals.total).toLocaleString('en-IN'))] });
+    notifyAdmin({ title: 'Order changed', body: o.retailer.name + ' changed ' + o.id + '. New total Rs ' + Math.round(next.totals.total).toLocaleString('en-IN'), tag: o.id });
     return json({ order: view(next), whatsapp: pack(textRetailerEdit(next, o.totals.total)) });
   }
   if (b.action === 'accept' || b.action === 'reject') {
@@ -31,12 +33,14 @@ export async function POST(req, { params }) {
     const ok = b.action === 'accept';
     const patch = ok ? { review: null } : { review: null, items: o.review.prev.items, totals: o.review.prev.totals, notes: o.review.prev.notes || '', revision: (o.revision || 0) + 1 };
     const next = await updateOrder(o.id, { ...patch, thread: [...thread, note('retailer', ok ? 'accepted' : 'rejected', ok ? 'Retailer accepted our change' : 'Retailer rejected our change. The earlier order is back.')] });
+    notifyAdmin({ title: ok ? 'Change accepted' : 'Change rejected', body: o.retailer.name + ' ' + (ok ? 'accepted' : 'rejected') + ' your change to ' + o.id, tag: o.id });
     return json({ order: view(next), whatsapp: pack(textDecision(next, ok)) });
   }
   if (b.action === 'reply') {
     const text = clean(b.text, 300);
     if (!text) return json({ error: 'Write a message first.' }, 400);
     const next = await updateOrder(o.id, { thread: [...thread, note('retailer', 'reply', text)] });
+    notifyAdmin({ title: 'Message from ' + o.retailer.name, body: text.slice(0, 100), tag: o.id });
     return json({ order: view(next), whatsapp: pack(textReply(next, 'retailer', text)) });
   }
   return json({ error: 'Unknown action.' }, 400);

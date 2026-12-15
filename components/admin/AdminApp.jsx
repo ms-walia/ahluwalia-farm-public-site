@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PasswordInput from '@/components/PasswordInput';
 import ItemsEditor from '@/components/ItemsEditor';
+import NotifyButton from './NotifyButton';
 
 const inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 const FLOW = ['placed', 'paid', 'packed', 'shipped', 'delivered'];
@@ -138,6 +139,7 @@ export default function AdminApp({ loggedIn }) {
           <div className="ad-brand"><img src="/images/farm-logo.webp" alt="" width="40" height="40" /><div><b>Ahluwalia Farm</b><small>Admin · Orders</small></div></div>
           <div className="ad-head__act">
             <button type="button" className="ad-icon" onClick={load} aria-label="Refresh orders" disabled={loading}><span className={loading ? 'spin' : ''}><Icon d={I.refresh} /></span></button>
+            <NotifyButton setToast={setToast} />
             <button type="button" className="ad-icon" onClick={logout} aria-label="Sign out"><Icon d={I.out} /></button>
           </div>
         </div>

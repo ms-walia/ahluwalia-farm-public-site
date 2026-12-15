@@ -98,3 +98,5 @@ img{display:block}
 .ad-thread{display:grid;gap:8px}.ad-thread ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ad-thread li{border-radius:12px;padding:8px 12px;background:#f3efe0}.ad-thread li.by-admin{background:#e6f0dc}.ad-thread small{color:var(--muted)}.ad-thread p{margin:2px 0 0}
 .ad-reply{display:flex;gap:8px}
+
+.ad-notify.is-on{color:var(--gold,#fab839)}

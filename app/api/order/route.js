@@ -1,3 +1,4 @@
+import { notifyAdmin } from '@/lib/server/push';
 import { json, readJson } from '@/lib/server/http';
 import { getUser } from '@/lib/server/session';
 import { priceCart } from '@/lib/data/catalog';
@@ -82,5 +83,6 @@ export async function POST(req) {
   catch (e) { console.error('ORDER_SAVE_FAILED', e.message); if (reqId) await releaseReq(reqId); return json({ error: 'We could not record your order just now. Please try again in a minute, or message us on WhatsApp.' }, 503); }
   console.log('ORDER', JSON.stringify({ id, phone: user.phone, total, method })); // no address in logs
 
+  notifyAdmin({ title: 'New order', body: (order.customer?.name || 'Customer') + ' · Rs ' + Math.round(total).toLocaleString('en-IN'), tag: order.id });
   return reply(order, rz);
 }
