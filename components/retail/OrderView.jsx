@@ -54,7 +54,7 @@ export default function OrderView() {
             return (
               <li key={k} className="rt-card rt-line">
                 <img src={p.image} alt="" width="84" height="84" loading="lazy" />
-                <div className="rt-line__info"><b>{r.name}</b><small>{label(r.grams)} jar · {inr(r.each)} each · MRP {inr(r.mrp)}</small></div>
+                <div className="rt-line__info"><b>{r.name}</b><small>{label(r.grams)} jar · {inr(r.each)} each <s>{inr(r.mrp)}</s></small></div>
                 <div className="rt-step"><button type="button" aria-label="One fewer" onClick={() => setQty(k, r.qty - 1)}>−</button><output>{r.qty}</output><button type="button" aria-label="One more" onClick={() => setQty(k, r.qty + 1)}>+</button></div>
                 <div className="rt-line__sum">{inr(r.total)}</div>
                 <button type="button" className="rt-rm" onClick={() => setQty(k, 0)}>Remove</button>
@@ -70,9 +70,8 @@ export default function OrderView() {
         <dl>
           <div><dt>Total weight</dt><dd>{Math.round(priced.kg * 100) / 100} kg</dd></div>
           <div><dt>Rate</dt><dd>{priced.bulk ? '20 kg rate' : 'Below 20 kg'}</dd></div>
-          <div><dt>Total MRP</dt><dd>{inr(priced.mrpTotal)}</dd></div>
-          <div><dt>Your profit at MRP</dt><dd>{inr(priced.mrpTotal - priced.subtotal)}</dd></div>
-          <div><dt>Profit margin</dt><dd>{(priced.mrpTotal ? ((priced.mrpTotal - priced.subtotal) / priced.mrpTotal) * 100 : 0).toFixed(1)}%</dd></div>
+          <div><dt>Total MRP</dt><dd><s>{inr(priced.mrpTotal)}</s> <em>{(priced.mrpTotal ? ((priced.mrpTotal - priced.subtotal) / priced.mrpTotal) * 100 : 0).toFixed(1)}% off</em></dd></div>
+          <div><dt>Your profit at MRP</dt><dd>{inr(priced.mrpTotal - priced.subtotal)} <em>{(priced.subtotal ? ((priced.mrpTotal - priced.subtotal) / priced.subtotal) * 100 : 0).toFixed(1)}% profit</em></dd></div>
           <div className="rt-grand"><dt>Your total</dt><dd>{inr(priced.subtotal)}</dd></div>
         </dl>
         <p className="rt-fine">Delivery is arranged with you on WhatsApp. {priced.bulk ? 'Delivery by us.' : 'Orders below 20 kg: delivery is arranged separately.'}</p>

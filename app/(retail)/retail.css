@@ -165,3 +165,5 @@ input:focus,textarea:focus{border-color:var(--green)}
 .rt-math div:first-child{border-top:0}.rt-math dt{color:var(--muted)}.rt-math dd{margin:0;font-weight:600}
 .rt-math__you{background:var(--cream2)}.rt-math__you dd{color:var(--green);font-size:20px}
 .rt-math div:nth-child(n+3) dd{color:var(--wa)}
+.rt-math dd em,.rt-sum dd em{font-style:normal;font-size:13px;font-weight:600;background:var(--gold);color:var(--ink);padding:2px 8px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.rt-math div:nth-child(n+3) dd{color:var(--wa)}
