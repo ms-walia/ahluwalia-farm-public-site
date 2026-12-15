@@ -196,3 +196,6 @@ input:focus,textarea:focus{border-color:var(--green)}
 .rt-tabs button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--green);font:600 15px var(--font);cursor:pointer}
 .rt-tabs button.is-on{background:var(--green);border-color:var(--green);color:#fff}
 @media(max-width:520px){.rt-tabs{gap:4px}.rt-tabs button{flex:1 1 auto;padding:0 8px;font-size:14px}}
+@media(max-width:420px){.rt-nav{gap:2px}.rt-nav a,.rt-out{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:13.5px}}
+.rt-nav a,.rt-out,.rt-tabs button{white-space:nowrap}
+@media(max-width:360px){.rt-nav a,.rt-out{padding:0 5px;font-size:12.5px}.rt-tabs button{padding:0 9px;font-size:13px}}

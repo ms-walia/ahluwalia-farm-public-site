@@ -1646,3 +1646,4 @@ html.is-slow #tickets .tk-fl img { box-shadow: none; }
 /* phone: these sections hug their content instead of each filling a whole screen, so there are no big empty gaps between them */
 html.is-phone #tickets, html.is-phone #fanwall, html.is-phone #partners, html.is-phone #food, html.is-phone #looks { min-height: 0; justify-content: flex-start; padding-top: 56px; padding-bottom: 36px; }
 html.is-phone #lineup, html.is-phone #zones, html.is-phone #faq { padding-top: 64px; padding-bottom: 48px; }
+@media (max-width: 380px) { #navigation { padding-left: 12px; padding-right: 12px; } #navigation .nav__name span:last-child { display: none; } #navigation .nav__actions { gap: 6px; } #navigation .nav__actions .nav__profile, #navigation .nav__actions .nav__cart { width: 36px; height: 36px; } }
