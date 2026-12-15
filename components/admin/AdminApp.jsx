@@ -189,7 +189,7 @@ export default function AdminApp({ loggedIn }) {
                 <ul className="ad-items">{o.items.map((i, n) => <li key={n}><span>{i.qty}×</span> {i.name} <em>{i.size}</em></li>)}</ul>
                 <div className="ad-meta">
                   <span>{o.totals.weightKg.toFixed(2)} kg</span>
-                  <span className={'ad-pay ' + (o.payment.status === 'paid' ? 'paid' : '')}>{o.payment.method} · {o.payment.status}</span>
+                  <span className={'ad-pay ' + (o.payment.status === 'paid' ? 'paid' : '')}>{o.payment.method === 'cod' ? 'Cash on delivery' : o.payment.method === 'upi' ? 'UPI' : o.payment.method} · {o.payment.status}</span>
                   {o.shipment?.awb && <span>AWB {o.shipment.awb}</span>}
                   {o.notes && <span className="ad-note">“{o.notes}”</span>}
                 </div>

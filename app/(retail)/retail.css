@@ -199,3 +199,13 @@ input:focus,textarea:focus{border-color:var(--green)}
 @media(max-width:420px){.rt-nav{gap:2px}.rt-nav a,.rt-out{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:13.5px}}
 .rt-nav a,.rt-out,.rt-tabs button{white-space:nowrap}
 @media(max-width:360px){.rt-nav a,.rt-out{padding:0 5px;font-size:12.5px}.rt-tabs button{padding:0 9px;font-size:13px}}
+
+.rt-pay{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.rt-pay img{width:180px;height:180px;border-radius:10px;image-rendering:pixelated}.rt-pay>div{flex:1 1 200px;display:grid;gap:6px}.rt-pay p{margin:0;color:var(--muted)}
+.rt-pay code{font-size:15px;color:var(--ink);word-break:break-all}.rt-pay__id button{border:0;background:none;color:var(--green);text-decoration:underline;font:600 14px var(--font);cursor:pointer}
+.rt-pay__app{justify-self:start}.rt-pay small{color:var(--muted)}
+.rt-paydet summary{cursor:pointer;color:var(--green);font-weight:600;padding:6px 0}
+
+.rt-payopt{border:0;margin:0 0 14px;padding:0;display:grid;gap:8px}.rt-payopt legend{font-weight:600;margin-bottom:6px;padding:0}
+.rt-payopt label{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}.rt-payopt label.is-on{border-color:var(--green);background:#eef3e8;font-weight:600}
+.rt-hist__tot small{font-size:13px;font-weight:500;color:var(--muted);margin-left:6px}

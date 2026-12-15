@@ -8,7 +8,7 @@ import { buildItems, pack, textPlaced } from '@/lib/server/retailOrders';
 
 function reply(o) {
   const w = pack(textPlaced(o));
-  return json({ id: o.id, total: o.totals.total, whatsapp: w });
+  return json({ id: o.id, total: o.totals.total, payMethod: o.payment?.method === 'cod' ? 'cod' : 'upi', whatsapp: w });
 }
 
 // Body: { reqId, items: [{ id, grams, qty }], notes }. The browser sends no prices; they are worked out here.
@@ -36,7 +36,7 @@ export async function POST(req) {
     notes: clean(b.notes, 200),
     items: built.items, totals: built.totals, revision: 0, review: null,
     thread: [{ at: new Date().toISOString(), by: 'retailer', type: 'placed', text: 'Order placed' }],
-    payment: { method: 'whatsapp', status: 'pending', razorpayOrderId: null, razorpayPaymentId: null }, shipment: null,
+    payment: { method: b.payment === 'cod' ? 'cod' : 'upi', status: 'pending', razorpayOrderId: null, razorpayPaymentId: null }, shipment: null,
   };
   try { await createOrder(order); }
   catch (e) { console.error('RETAIL_ORDER_SAVE_FAILED', e.message); if (reqId) await releaseReq(reqId); return json({ error: 'We could not record your order just now. Please try again in a minute.' }, 503); }

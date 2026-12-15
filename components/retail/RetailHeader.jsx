@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRetail } from './RetailProvider';
 
-const LINKS = [['/retail', 'Home'], ['/retail/products', 'Products'], ['/retail/order', 'My order'], ['/retail/orders', 'Past orders']];
+const LINKS = [['/retail', 'Home'], ['/retail/products', 'Products'], ['/retail/order', 'My order'], ['/retail/orders', 'Past orders'], ['/retail/pay', 'Pay']];
 
 export default function RetailHeader() {
   const { user, count, logout } = useRetail();

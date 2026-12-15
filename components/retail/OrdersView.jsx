@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import ItemsEditor from '@/components/ItemsEditor';
+import PayBox from './PayBox';
 import { post } from './RetailProvider';
 
 const inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
@@ -28,7 +29,9 @@ function OrderCard({ o, reload }) {
       <div className="rt-hist__top"><b>{o.id}</b><span className={'rt-tag rt-tag--' + (o.live ? 'in' : 'plain')}>{STATUS[o.status] || o.status}</span></div>
       <small>{when(o.createdAt)} · {Math.round((o.weightKg || 0) * 100) / 100} kg{o.bulk ? ' · 20 kg rate' : ''}</small>
       <ul className="rt-ord__items">{o.items.map((i) => <li key={i.id + i.grams}>{i.qty} × {i.name}, {i.size}</li>)}</ul>
-      <div className="rt-hist__tot">{inr(o.total)}</div>
+      <div className="rt-hist__tot">{inr(o.total)} <small>{o.paid ? 'Paid' : o.payMethod === 'cod' ? 'Cash on delivery' : 'Pay by UPI'}</small></div>
+
+      {o.live && !o.review && o.payMethod !== 'cod' && !o.paid && <details className="rt-paydet"><summary>Pay by UPI</summary><PayBox amount={o.total} note={o.id} /></details>}
 
       {o.review && (
         <div className="rt-review" role="alert">
