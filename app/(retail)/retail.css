@@ -168,3 +168,7 @@ input:focus,textarea:focus{border-color:var(--green)}
 .rt-math div:nth-child(3) dd,.rt-math__sellp dd{color:var(--wa)}
 .rt-math__sell{background:var(--cream2)}.rt-math__sell dd{color:var(--green);font-size:20px}
 .rt-sum dl div:nth-child(4) dd,.rt-sum dl div:nth-child(6) dd{color:var(--wa)}
+
+.rt-math dd strong,.rt-sum dd strong{font-size:22px;color:var(--green)}.rt-math dd s,.rt-sum dd s{font-weight:400;color:#9b9a8a}
+.rt-math__profit dd,.rt-pf dd{color:var(--wa)}
+.rt-sum dl div:nth-child(4) dd,.rt-sum dl div:nth-child(6) dd{color:inherit}.rt-sum .rt-pf dd{color:var(--wa)}

@@ -29,13 +29,11 @@ export default function ProductCard({ p }) {
                 <button key={k.grams} type="button" role="radio" aria-checked={grams === k.grams} className={grams === k.grams ? 'is-on' : ''} onClick={() => setGrams(k.grams)}>{k.label}</button>
               ))}
             </div>
-            {(() => { const price = packPrice(p, grams, bulk), mrp = p.mrp[grams], profit = mrp - price, off = mrp ? (profit / mrp) * 100 : 0, gain = price ? (profit / price) * 100 : 0, sell = mrp - SELL_DISCOUNT, sellProfit = sell - price, sellGain = price ? (sellProfit / price) * 100 : 0; return (
+            {(() => { const price = packPrice(p, grams, bulk), mrp = p.mrp[grams], sell = mrp - SELL_DISCOUNT, off = mrp ? (SELL_DISCOUNT / mrp) * 100 : 0, profit = sell - price, gain = price ? (profit / price) * 100 : 0; return (
               <dl className="rt-math" aria-label={'Prices for ' + p.name + ' ' + (grams === 1000 ? '1 kg' : grams + ' g')}>
-                <div><dt>MRP</dt><dd><s>{inr(mrp)}</s> <em>{off.toFixed(1)}% off</em></dd></div>
-                <div className="rt-math__you"><dt>You pay</dt><dd>{inr(price)} <em>{gain.toFixed(1)}% profit</em></dd></div>
-                <div><dt>Profit at MRP</dt><dd>{inr(profit)} per jar</dd></div>
-                <div className="rt-math__sell"><dt>Sell at</dt><dd>{inr(sell)} <em>{inr(SELL_DISCOUNT)} off MRP</em></dd></div>
-                <div className="rt-math__sellp"><dt>Profit when sold</dt><dd>{inr(sellProfit)} <em>{sellGain.toFixed(1)}% profit</em></dd></div>
+                <div className="rt-math__sell"><dt>Sell at</dt><dd><s>{inr(mrp)}</s> <strong>{inr(sell)}</strong> <em>{off.toFixed(0)}% off</em></dd></div>
+                <div><dt>You pay</dt><dd>{inr(price)}</dd></div>
+                <div className="rt-math__profit"><dt>Your profit</dt><dd>{inr(profit)} <em>{gain.toFixed(1)}% profit</em></dd></div>
               </dl>); })()}
             <p className="rt-prod__rate">{inr(p.rate.small)}/kg · {inr(p.rate.bulk)}/kg at {BULK_KG} kg or more</p>
             <div className="rt-step" aria-label={'Quantity of ' + p.name + ' ' + (grams === 1000 ? '1 kg' : grams + ' g')}>
