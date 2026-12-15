@@ -5,10 +5,10 @@
   <a class="nav__logo" href="#opening" aria-label="Ahluwalia Farm, back to the top"><img src="/images/farm-logo.webp" alt="" width="360" height="364"><span class="nav__name"><span>Ahluwalia</span><span>Farm</span></span></a>
   <nav aria-label="Main">
     <ul class="nav__links">
-      <li><a class="m-link" href="#lineup">Honey</a></li>
-      <li><a class="m-link" href="#zones">Origins</a></li>
-      <li><a class="m-link" href="#looks">Eggs</a></li>
-      <li><a class="m-link" href="#food">Rate list</a></li>
+      <li><a class="m-link" href="/" aria-current="page">Honey</a></li>
+      <li><a class="m-link" href="/gulkand">Gulkand</a></li>
+      <li><a class="m-link" href="/eggs">Eggs</a></li>
+      <li><a class="m-link" href="/products">All products</a></li>
       <li><a class="m-link" href="#partners">Retail</a></li>
       <li><a class="m-link" href="#faq">FAQ</a></li>
     </ul>
@@ -22,9 +22,11 @@
     <button class="m-iconbtn menu__close" type="button" aria-label="Close menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <ul>
       <li><a href="#lineup">Honey</a></li>
-      <li><a href="#tickets">Order</a></li>
+      <li><a href="#tickets">Order honey</a></li>
+      <li><a href="/gulkand">Gulkand</a></li>
+      <li><a href="/eggs">Eggs</a></li>
+      <li><a href="/products">All products</a></li>
       <li><a href="#zones">Origins</a></li>
-      <li><a href="#looks">Eggs</a></li>
       <li><a href="#food">Rate list</a></li>
       <li><a href="#partners">Retail</a></li>
       <li><a href="#faq">FAQ</a></li>
@@ -183,29 +185,6 @@
   </ol>
   <p class="tk-note wrap m-text-4">Delivery across India by courier, free on orders of ₹1,000 or more. <a class="m-link" href="/cart">Open your cart</a></p>
 </section>
-<!-- battle: split screen: two sides with a moving VS line (here: hive and hen) (animation: scene:battle) -->
-<section id="battle" class="slide" data-8b-section="battle" aria-labelledby="battle-title">
-  <div class="bt-stage">
-    <figure class="bt-side bt-side--a"><img style="background:#404040" src="/images/m-harvest.webp" alt="Golden honey pouring from a wooden dipper into an Ahluwalia Farm Multiflora jar among wildflowers" width="1200" height="1125" loading="lazy"></figure>
-    <figure class="bt-side bt-side--b"><img style="background:#3a2a1a" src="/images/eggs.webp" alt="Clear cartons of light brown Ahluwalia Farm eggs on a kitchen counter" width="1400" height="764" loading="lazy"></figure>
-    <div class="bt-shade"></div>
-    <div class="bt-line" aria-hidden="true"><span class="bt-vs">&amp;</span></div>
-    <div class="bt-copy">
-      <div class="bt-intro">
-        <h2 class="m-text-3" id="battle-title">Hive &amp; hen</h2>
-        <p>Two crafts under one name: raw honey from the flowers of North India, and cage-free eggs from BV 380 hens on eight farms around Amritsar.</p>
-        <a class="bt-enter m-link" href="https://wa.me/917986839571?text=Hi%20Ahluwalia%20Farm%2C%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp</a>
-      </div>
-      <ol class="bt-rounds">
-        <li class="bt-round"><span class="m-text-4">Hive</span><span>Raw &amp; unprocessed</span></li>
-        <li class="bt-round"><span class="m-text-4">Hen</span><span>Cage-free</span></li>
-        <li class="bt-round"><span class="m-text-4">Both</span><span>KVK-trained farmers</span></li>
-      </ol>
-      <p class="bt-name bt-name--a"><span class="m-text-4">Five varieties</span><span class="bt-crew m-text-3">Honey</span></p>
-      <p class="bt-name bt-name--b"><span class="m-text-4">Eight farms</span><span class="bt-crew m-text-3">Eggs</span></p>
-    </div>
-  </div>
-</section>
 <!-- zones: origin map with four round windows and a description of each (animation: scene:zones) -->
 <section id="zones" class="slide" data-8b-section="zones" aria-labelledby="zones-title">
   <div class="zn-head wrap">
@@ -248,77 +227,21 @@
     </ol>
   </div>
 </section>
-<!-- looks: sideways track of three items, each a tall photo with price, name, text and three details (here: egg packs) (animation: scene:looks) -->
-<section id="looks" class="slide slide--light" data-8b-section="looks" aria-labelledby="looks-title">
-  <div class="lk-head wrap">
-    <h2 class="m-text-3" id="looks-title" data-8b-motion="rise">Fresh cage-free eggs</h2>
-    <p class="m-text-5" data-8b-motion="rise">Light brown eggs from BV 380 hens raised cage-free, packed in clear cartons. Eggs are delivered in Amritsar only, so order them on WhatsApp.</p>
-  </div>
-  <div class="lk-scroll">
-    <div class="lk-viewport">
-      <ol class="lk-track">
-        <li class="lk-panel">
-          <figure class="lk-photo"><img style="background:#6a4a2a" src="/images/egg-12.webp" alt="A clear carton of twelve light brown eggs with the Ahluwalia Farm wraparound label" width="1200" height="655" loading="lazy"></figure>
-          <div class="lk-text">
-            <span class="lk-badge m-badge">₹239</span>
-            <h3 class="m-text-6">12 eggs</h3>
-            <p>The everyday carton, sealed all the way round with the Ahluwalia Farm label.</p>
-            <ul class="lk-steps m-text-4">
-              <li>Two rows of six</li>
-              <li>Clear carton, wraparound label</li>
-              <li>Light brown, cage-free eggs</li>
-            </ul>
-            <a class="m-btn cart-add" href="https://wa.me/917986839571?text=Hi%20Ahluwalia%20Farm%2C%20I%27d%20like%20a%20carton%20of%2012%20eggs%20in%20Amritsar." target="_blank" rel="noopener"><span class="m-btn__label">Order in Amritsar · ₹239</span></a>
-          </div>
-        </li>
-        <li class="lk-panel">
-          <figure class="lk-photo"><img style="background:#6a4a2a" src="/images/eggs.webp" alt="Clear cartons of light brown eggs on a sunny kitchen counter" width="1400" height="764" loading="lazy"></figure>
-          <div class="lk-text">
-            <span class="lk-badge m-badge">₹449</span>
-            <h3 class="m-text-6">25 eggs</h3>
-            <p>A square tray of twenty-five for a busy kitchen, all in one clear carton.</p>
-            <ul class="lk-steps m-text-4">
-              <li>Five rows of five</li>
-              <li>Clear carton with the Ahluwalia Farm label</li>
-              <li>Light brown, cage-free eggs</li>
-            </ul>
-            <a class="m-btn cart-add" href="https://wa.me/917986839571?text=Hi%20Ahluwalia%20Farm%2C%20I%27d%20like%20a%20carton%20of%2025%20eggs%20in%20Amritsar." target="_blank" rel="noopener"><span class="m-btn__label">Order in Amritsar · ₹449</span></a>
-          </div>
-        </li>
-        <li class="lk-panel">
-          <figure class="lk-photo"><img style="background:#6a4a2a" src="/images/egg-30.webp" alt="A carton of thirty eggs in a grey tray under a clear Ahluwalia Farm lid" width="1200" height="654" loading="lazy"></figure>
-          <div class="lk-text">
-            <span class="lk-badge m-badge">₹499</span>
-            <h3 class="m-text-6">30 eggs</h3>
-            <p>The biggest tray and the best value per egg, made for big households.</p>
-            <ul class="lk-steps m-text-4">
-              <li>Five rows of six</li>
-              <li>Grey pulp tray, clear lid</li>
-              <li>Light brown, cage-free eggs</li>
-            </ul>
-            <a class="m-btn cart-add" href="https://wa.me/917986839571?text=Hi%20Ahluwalia%20Farm%2C%20I%27d%20like%20a%20carton%20of%2030%20eggs%20in%20Amritsar." target="_blank" rel="noopener"><span class="m-btn__label">Order in Amritsar · ₹499</span></a>
-          </div>
-        </li>
-      </ol>
-    </div>
-  </div>
-</section>
 <!-- food: rate list board with prices, names in two languages, two photos -->
 <section id="food" class="slide" data-8b-section="food" aria-labelledby="food-title">
   <div class="fd-grid wrap">
     <div class="fd-head">
       <h2 class="m-text-3" id="food-title" data-8b-motion="heat">Rate list</h2>
-      <p class="m-text-5" data-8b-motion="rise">Every honey in three square jars, now 10% off. Free delivery on orders of ₹1,000 or more. Eggs are sold in Amritsar only.</p>
+      <p class="m-text-5" data-8b-motion="rise">Every honey in three square jars, now 10% off. Free delivery on orders of ₹1,000 or more. 1kg jars are Multiflora only.</p>
     </div>
     <figure class="fd-wide"><img style="background:#5a3a12" src="/images/m-trio.webp" alt="Three sizes of Ahluwalia Farm Multiflora honey on a wooden table with a honeycomb and dipper" width="1200" height="800" loading="lazy"></figure>
     <figure class="fd-ring" data-8b-motion="ringdraw"><img style="background:#3a2a1a" src="/images/m-hand.webp" alt="A hand holding an Ahluwalia Farm honey jar up to the golden sunrise" width="800" height="1000" loading="lazy"></figure>
     <ul class="fd-board" data-8b-motion="rise">
       <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਮਲਟੀਫਲੋਰਾ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Multiflora</span><span class="fd-note">250g ₹359 · 500g ₹629</span><span class="fd-price m-text-6">1kg ₹1,124</span><span class="fd-rule" data-rule></span></li>
-      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਸਰ੍ਹੋਂ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Mustard</span><span class="fd-note">250g ₹359 · 500g ₹629</span><span class="fd-price m-text-6">1kg ₹1,124</span><span class="fd-rule" data-rule></span></li>
-      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਜਾਮਣ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Jamun</span><span class="fd-note">250g ₹449 · 500g ₹809</span><span class="fd-price m-text-6">1kg ₹1,484</span><span class="fd-rule" data-rule></span></li>
-      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਅਜਵਾਇਣ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Ajwain</span><span class="fd-note">250g ₹449 · 500g ₹809</span><span class="fd-price m-text-6">1kg ₹1,484</span><span class="fd-rule" data-rule></span></li>
-      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਕਸ਼ਮੀਰੀ ਅਕੇਸ਼ੀਆ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Kashmiri Acacia</span><span class="fd-note">250g ₹629 · 500g ₹1,079</span><span class="fd-price m-text-6">1kg ₹1,979</span><span class="fd-rule" data-rule></span></li>
-      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਅੰਡੇ</span><span class="fd-name m-text-6">Eggs</span><span class="fd-note">12 for ₹239 · 25 for ₹449</span><span class="fd-price m-text-6">30 for ₹499</span><span class="fd-rule" data-rule></span></li>
+      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਸਰ੍ਹੋਂ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Mustard</span><span class="fd-note">250g ₹359</span><span class="fd-price m-text-6">500g ₹629</span><span class="fd-rule" data-rule></span></li>
+      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਜਾਮਣ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Jamun</span><span class="fd-note">250g ₹449</span><span class="fd-price m-text-6">500g ₹809</span><span class="fd-rule" data-rule></span></li>
+      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਅਜਵਾਇਣ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Ajwain</span><span class="fd-note">250g ₹449</span><span class="fd-price m-text-6">500g ₹809</span><span class="fd-rule" data-rule></span></li>
+      <li class="fd-item"><span class="fd-ko m-text-4" lang="pa">ਕਸ਼ਮੀਰੀ ਅਕੇਸ਼ੀਆ ਸ਼ਹਿਦ</span><span class="fd-name m-text-6">Kashmiri Acacia</span><span class="fd-note">250g ₹629</span><span class="fd-price m-text-6">500g ₹1,079</span><span class="fd-rule" data-rule></span></li>
     </ul>
   </div>
 </section>
@@ -434,6 +357,8 @@
     <ul class="ft-links">
       <li><a class="m-link" href="#tickets">Order</a></li>
       <li><a class="m-link" href="/gulkand">Gulkand</a></li>
+      <li><a class="m-link" href="/eggs">Eggs</a></li>
+      <li><a class="m-link" href="/products">All products</a></li>
       <li><a class="m-link" href="#partners">Retail partners</a></li>
       <li><a class="m-link" href="/retail">Retailer login</a></li>
       <li><a class="m-link" href="#contact">Contact</a></li>
@@ -669,36 +594,6 @@ queueMotion(() => {
   });
 });
 </script>
-<script data-8b-part="scene:battle">
-queueMotion(() => {
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const section = document.getElementById('battle');
-    const stage = section.querySelector('.bt-stage');
-    const nameA = section.querySelector('.bt-name--a'), nameB = section.querySelector('.bt-name--b');
-    const rounds = [...section.querySelectorAll('.bt-round')];
-    section.setAttribute('data-duel', '');
-    const timeline = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: {
-      id: 'battle', trigger: section, start: 'top top', end: 'bottom bottom', scrub: .6
-    }});
-    timeline
-      .set(rounds, { opacity: .72 }, 0)
-      .to(rounds[0], { opacity: 1, duration: .2 }, 0)
-      .to(stage, { '--split': '74%', duration: 1 }, 0)
-      .to(nameA, { scale: innerWidth < 861 ? 1.45 : 1.16, duration: 1 }, 0)
-      .to(nameB, { scale: innerWidth < 861 ? .5 : .82, duration: 1 }, 0)
-      .to(rounds[0], { opacity: .72, duration: .2 }, 1.1)
-      .to(rounds[1], { opacity: 1, duration: .2 }, 1.1)
-      .to(stage, { '--split': '26%', duration: 1.4 }, 1.1)
-      .to(nameA, { scale: innerWidth < 861 ? .5 : .82, duration: 1.4 }, 1.1)
-      .to(nameB, { scale: innerWidth < 861 ? 1.45 : 1.16, duration: 1.4 }, 1.1)
-      .to(rounds[1], { opacity: .72, duration: .2 }, 2.6)
-      .to(rounds, { opacity: 1, duration: .3 }, 2.8)
-      .to(stage, { '--split': '50%', duration: 1 }, 2.6)
-      .to([nameA, nameB], { scale: 1, duration: 1 }, 2.6);
-    return () => section.removeAttribute('data-duel');
-  });
-});
-</script>
 <script data-8b-part="scene:reviews">
 /* Reviews strip. At launch: add real reviews to REVIEWS as { name, place, stars, text } and set SHOW_SAMPLES to false.
    The section stays hidden until there are at least MIN_REVIEWS real reviews. */
@@ -791,27 +686,6 @@ queueMotion(() => {
     timeline
       .to(map, { xPercent: 0, yPercent: 0, scale: 1, duration: 1 }, spots.length * 1.6)
       .to(spots, { opacity: 1, duration: .6 }, spots.length * 1.6 + .2);
-  });
-});
-</script>
-<script data-8b-part="scene:looks">
-queueMotion(() => {
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const section = document.getElementById('looks');
-    const scroller = section.querySelector('.lk-scroll');
-    const track = section.querySelector('.lk-track');
-    const photos = [...section.querySelectorAll('.lk-photo')];
-    section.setAttribute('data-track', '');
-    const travel = () => -(track.scrollWidth - track.parentElement.clientWidth);
-    const timeline = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-      id: 'looks', trigger: scroller, start: 'top bottom', end: 'bottom bottom', scrub: .5, invalidateOnRefresh: true
-    }});
-    timeline.fromTo(photos[0], { clipPath: 'circle(10% at 50% 42%)' }, { clipPath: 'circle(80% at 50% 42%)', duration: 1, ease: 'power2.out' }, 0);
-    timeline.fromTo(track, { x: 0 }, { x: travel, duration: 1.7 }, 1);
-    photos.slice(1).forEach((photo, index) => {
-      timeline.fromTo(photo, { clipPath: 'circle(10% at 50% 42%)' }, { clipPath: 'circle(80% at 50% 42%)', duration: .6, ease: 'power2.out' }, 1 + index * .85 + .25);
-    });
-    return () => section.removeAttribute('data-track');
   });
 });
 </script>
@@ -953,10 +827,10 @@ queueMotion(() => {
   }, 'Log in to add this to your cart.');
   const HONEY = {
     multiflora: { n: 'Multiflora', p: [399, 699, 1249], img: 'm-multi' },
-    mustard: { n: 'Mustard', p: [399, 699, 1249], img: 'm-mustard' },
-    jamun: { n: 'Jamun', p: [499, 899, 1649], img: 'm-jamun' },
-    ajwain: { n: 'Ajwain', p: [499, 899, 1649], img: 'm-ajwain' },
-    kashmiri: { n: 'Kashmiri Acacia', p: [699, 1199, 2199], img: 'm-kashmiri' }
+    mustard: { n: 'Mustard', p: [399, 699, null], img: 'm-mustard' },
+    jamun: { n: 'Jamun', p: [499, 899, null], img: 'm-jamun' },
+    ajwain: { n: 'Ajwain', p: [499, 899, null], img: 'm-ajwain' },
+    kashmiri: { n: 'Kashmiri Acacia', p: [699, 1199, null], img: 'm-kashmiri' }
   };
   const IDX = { 250: 0, 500: 1, 1000: 2 };
   const off = mrp => Math.round(mrp * (1 - CFG.discount));
@@ -964,10 +838,10 @@ queueMotion(() => {
   document.querySelectorAll('#tickets .tk-pass').forEach(card => {
     const size = card.dataset.size, label = card.dataset.label;
     const select = card.querySelector('.tk-select'), was = card.querySelector('.tk-was'), now = card.querySelector('.tk-now'), img = card.querySelector('.tk-img');
-    const sync = () => { const h = HONEY[select.value], mrp = h.p[IDX[size]]; was.textContent = fmt(mrp); now.textContent = fmt(off(mrp)); img.src = '/images/' + h.img + '.webp'; img.alt = h.n + ' honey jar, ' + label; card.querySelector('.tk-vname').textContent = h.n + ' honey'; };
+    const addBtn = card.querySelector('.tk-add'); const sync = () => { const h = HONEY[select.value], mrp = h.p[IDX[size]], na = mrp == null; card.classList.toggle('is-na', na); addBtn.disabled = na; was.textContent = na ? '' : fmt(mrp); now.textContent = na ? 'Not sold in 1kg' : fmt(off(mrp)); img.src = '/images/' + h.img + '.webp'; img.alt = h.n + ' honey jar, ' + label; card.querySelector('.tk-vname').textContent = h.n + ' honey'; };
     syncs.push(sync); select.addEventListener('change', () => setVariety(select.value)); sync();
     card.querySelector('.tk-add').addEventListener('click', () => {
-      const h = HONEY[select.value], mrp = h.p[IDX[size]];
+      const h = HONEY[select.value], mrp = h.p[IDX[size]]; if (mrp == null) return;
       add({ id: 'honey-' + select.value + '-' + size, name: h.n + ' honey', size: label, grams: +size, mrp, price: off(mrp) });
     });
   });

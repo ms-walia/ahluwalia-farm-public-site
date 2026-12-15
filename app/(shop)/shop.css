@@ -7,11 +7,8 @@ h1,h2,h3{margin:0;font-family:var(--font);color:var(--green);line-height:1.05;le
 h1{font-weight:600;font-size:clamp(44px,10vw,104px);color:#fff}
 h2{font-weight:600;font-size:clamp(30px,5vw,50px)}h3{font-weight:600;font-size:26px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.gk-bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(rgb(20 28 14 / .7),transparent);color:#fff}
+
 .gk-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:18px}.gk-brand img{width:40px;height:40px;border-radius:50%;background:var(--cream)}
-.gk-bar nav{display:flex;align-items:center;gap:6px}.gk-bar nav a{text-decoration:none;font-size:15px;padding:8px 12px;border-radius:99px}
-.gk-bar nav a:hover{background:rgb(255 255 255 / .15)}.gk-bar .gk-pill{background:var(--gold);color:var(--ink);font-weight:600}
-@media(max-width:640px){.gk-bar nav a:not(.gk-pill){display:none}.gk-brand span{font-size:16px}}
 .gk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:99px;background:var(--gold);border:2px solid var(--gold);color:var(--ink);font:600 17px var(--font);text-decoration:none;transition:transform .12s,background .12s}
 .gk-btn:hover{background:#ffc654;transform:translateY(-2px)}
 .gk-btn--ghost{background:transparent;color:#fff;border-color:#fff}.gk-btn--ghost:hover{background:#fff;color:var(--green)}
@@ -66,3 +63,27 @@ h2{font-weight:600;font-size:clamp(30px,5vw,50px)}h3{font-weight:600;font-size:2
   .gk-hero__txt{padding:26px 20px 40px}
   .gk-hero h1{font-size:clamp(40px,12vw,56px)}
 }
+
+/* shared top bar with page tabs */
+.gk-bar{position:sticky;top:0;z-index:30;background:var(--green-d);color:#fff;box-shadow:0 2px 12px rgb(0 0 0 / .2)}
+.gk-bar__row{max-width:1120px;margin:0 auto;padding:10px 16px 4px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gk-pill{background:var(--gold);color:var(--ink);font-weight:600;font-size:15px;padding:8px 16px;border-radius:99px;text-decoration:none}
+.gk-tabs{max-width:1120px;margin:0 auto;padding:0 12px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.gk-tabs::-webkit-scrollbar{display:none}
+.gk-tabs a{flex:none;text-decoration:none;color:#d6dfcc;font:500 15px var(--font);padding:9px 16px;border-radius:99px}
+.gk-tabs a:hover{background:rgb(255 255 255 / .12)}.gk-tabs a.is-on{background:var(--cream);color:var(--green);font-weight:600}
+.gk-hero{min-height:calc(100svh - 96px)}
+.gk-sizes--3{grid-template-columns:1fr}@media(min-width:900px){.gk-sizes--3{grid-template-columns:repeat(3,1fr)}}
+.gk-price{display:inline-block;background:var(--gold);color:var(--ink);font:700 16px var(--font);padding:3px 14px;border-radius:99px}
+.gk-tick{list-style:none;margin:0;padding:0;display:grid;gap:4px;color:var(--muted);font-size:15px}.gk-tick li::before{content:'✓';color:var(--green);font-weight:700;margin-right:8px}
+.gk-phead{padding-bottom:10px}.gk-phead h1{color:var(--green);font-size:clamp(40px,8vw,72px)}.gk-lead2{margin:12px 0 0;color:var(--muted);font-size:19px;max-width:50ch}
+.gk-plist{padding-top:36px;padding-bottom:36px}
+.gk-plist .gk-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.gk-more{color:var(--green);font-weight:600;text-underline-offset:4px}
+.gk-pgrid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:620px){.gk-pgrid{grid-template-columns:repeat(2,1fr)}}@media(min-width:960px){.gk-pgrid{grid-template-columns:repeat(3,1fr)}}
+.gk-pcard{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 2px 12px rgb(70 50 30 / .07);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.gk-pcard:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgb(70 50 30 / .15)}
+.gk-pcard>a img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.gk-pcard__b{padding:18px;display:grid;gap:12px;align-content:start;flex:1}.gk-pcard__b h3{font-size:22px}
+.gk-prices{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.gk-prices li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:6px;color:var(--muted)}.gk-prices b{color:var(--green);font-size:17px}.gk-prices s{color:#9b9a8a}
+.gk-btn--sm{min-height:44px;padding:0 20px;font-size:15px;justify-self:start}

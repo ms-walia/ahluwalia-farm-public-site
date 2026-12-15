@@ -1,3 +1,4 @@
+import Header from '../Header';
 import { SITE_URL, WA_NUMBER, PHONE_DISPLAY, FSSAI, INSTAGRAM } from '@/lib/config/site';
 
 const TITLE = 'Honey Rose Gulkand | Ahluwalia Farm';
@@ -38,10 +39,7 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <header className="gk-bar">
-        <a className="gk-brand" href="/"><img src="/images/farm-logo.webp" alt="" width="44" height="44" /><span>Ahluwalia Farm</span></a>
-        <nav aria-label="Page"><a href="#sizes">Sizes</a><a href="#use">Ways to enjoy</a><a href="#faq">Questions</a><a className="gk-pill" href={wa('Hello Ahluwalia Farm, I would like to order Honey Rose Gulkand.')} target="_blank" rel="noopener">WhatsApp</a></nav>
-      </header>
+      <Header active="/gulkand" />
 
       <main>
         <section className="gk-hero">

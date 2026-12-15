@@ -1,4 +1,4 @@
-import './gulkand.css';
+import './shop.css';
 import { SITE_URL } from '@/lib/config/site';
 
 export const metadata = {
