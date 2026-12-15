@@ -1,3 +1,4 @@
+import { notifyRetailer } from '@/lib/server/push';
 import { json, readJson } from '@/lib/server/http';
 import { isAdmin } from '@/lib/server/session';
 import { getOrder, updateOrder } from '@/lib/server/store';
@@ -19,12 +20,14 @@ export async function POST(req) {
     if (!STATUSES.includes(b.value)) return json({ error: 'Unknown status.' }, 400);
     if (order.kind === 'retail') { // each step is also written in the retailer's conversation and comes with a WhatsApp message
       const next = await updateOrder(order.id, { status: b.value, thread: [...(order.thread || []), entry('status', 'Order status: ' + (STATUS_LABEL[b.value] || b.value))] });
+      notifyRetailer(order.retailer.username, { title: 'Order ' + (STATUS_LABEL[b.value] || b.value), body: 'Your order ' + order.id + ': ' + (STATUS_LABEL[b.value] || b.value), tag: order.id });
       return json({ order: next, whatsapp: pack(textStatus(next, b.value), null) });
     }
     return json({ order: await updateOrder(order.id, { status: b.value }) });
   }
   if (b.action === 'mark-paid' && order.kind === 'retail') { // payment is separate from the order steps
     const next = await updateOrder(order.id, { payment: { ...order.payment, status: 'paid' }, thread: [...(order.thread || []), entry('payment', 'Payment confirmed')] });
+    notifyRetailer(order.retailer.username, { title: 'Payment confirmed', body: 'We received your payment for order ' + order.id + '. Thank you!', tag: order.id });
     return json({ order: next, whatsapp: pack(textPaid(next), null) });
   }
   if (b.action === 'mark-paid') { // for WhatsApp orders paid by UPI / bank transfer outside the site
@@ -61,6 +64,7 @@ export async function POST(req) {
       review: { at: new Date().toISOString(), prev: { items: order.items, totals: order.totals, notes: order.notes || '' } },
       thread: [...(order.thread || []), note('admin_edit', 'We changed the order. New total: ₹' + Math.round(built.totals.total).toLocaleString('en-IN') + (text ? '. ' + text : ''))],
     });
+    notifyRetailer(order.retailer.username, { title: 'Your order was changed', body: 'We changed order ' + order.id + '. Please accept or reject the change.', tag: order.id });
     return json({ order: next, whatsapp: pack(textAdminEdit(next, order.totals.total, text), null) });
   }
   if (b.action === 'reply') {
@@ -68,6 +72,7 @@ export async function POST(req) {
     const text = clean(b.text, 300);
     if (!text) return json({ error: 'Write a message first.' }, 400);
     const next = await updateOrder(order.id, { thread: [...(order.thread || []), note('reply', text)] });
+    notifyRetailer(order.retailer.username, { title: 'Message from Ahluwalia Farm', body: text.slice(0, 100), tag: order.id });
     return json({ order: next, whatsapp: pack(textReply(next, 'admin', text), null) });
   }
   return json({ error: 'Unknown action.' }, 400);
