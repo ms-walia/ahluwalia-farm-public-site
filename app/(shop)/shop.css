@@ -88,3 +88,14 @@ h2{font-weight:600;font-size:clamp(30px,5vw,50px)}h3{font-weight:600;font-size:2
 .gk-prices li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:6px;color:var(--muted)}.gk-prices b{color:var(--green);font-size:17px}.gk-prices s{color:#9b9a8a}
 .gk-btn--sm{min-height:44px;padding:0 20px;font-size:15px;justify-self:start}
 @media(max-width:420px){.gk-tabs{gap:2px;padding:0 8px 8px}.gk-tabs a{flex:1 1 auto;text-align:center;font-size:14px;padding:9px 8px}}
+/* Wide screens: smaller words on the left, the picture (and the jar) on the right, like the Honey page */
+@media(min-width:701px){
+  .gk-hero{background:var(--green-d);align-items:center}
+  .gk-hero__bg{left:auto;right:0;width:68%;-webkit-mask-image:linear-gradient(to right,transparent,#000 32%);mask-image:linear-gradient(to right,transparent,#000 32%)}
+  .gk-hero__shade{display:none}
+  .gk-hero__txt{padding:0 20px 0;max-width:1120px}
+  .gk-hero__txt>*{max-width:min(380px,34%)}
+  .gk-hero h1{font-size:clamp(32px,3.6vw,50px);line-height:1.05}
+  .gk-lead{font-size:clamp(16px,1.5vw,20px);margin-top:12px}
+  .gk-cta{margin-top:20px}.gk-hero .gk-btn{min-height:46px;padding:0 20px;font-size:15px}
+}
