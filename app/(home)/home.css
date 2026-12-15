@@ -1654,3 +1654,9 @@ html.is-phone #food .fd-wide { display: none; }
 html.is-phone #food .fd-head { grid-column: 1 / -1; }
 /* Four regions, one farm: on phones the brown section runs edge to edge, no green strip at the sides */
 @media (max-width: 860px) { #zones { margin-left: 0; margin-right: 0; } }
+/* Four regions on phones: the square holding the circle photos is the same dark brown as the section, runs edge to edge, and reaches the top of the screen so no text shows above it while scrolling */
+@media (max-width: 860px) {
+  #zones .zn-plan-col { top: 0; padding: 0; background: #24120a; box-shadow: 0 0 0 100vmax #24120a; clip-path: inset(0 -100vmax); z-index: 12; }
+}
+
+@media (max-width: 860px) { #zones .zn-plan, html.is-phone #zones .zn-plan { width: 100%; aspect-ratio: auto; height: 44svh; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; } }
