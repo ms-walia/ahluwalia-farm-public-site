@@ -1660,3 +1660,4 @@ html.is-phone #food .fd-head { grid-column: 1 / -1; }
 }
 
 @media (max-width: 860px) { #zones .zn-plan, html.is-phone #zones .zn-plan { width: 100%; aspect-ratio: auto; height: 44svh; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; } }
+@media (max-width: 860px) { #zones .zn-plan, html.is-phone #zones .zn-plan { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); } }
