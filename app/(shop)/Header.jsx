@@ -39,6 +39,9 @@ export default function Header({ active }) {
         <p className="menu__meta m-text-4">Raw honey · Cage-free eggs · Amritsar, Punjab</p>
       </div>
       <div className="menu__scrim" aria-hidden="true" />
+      <nav className="nav__sub" aria-label="Pages">
+        {[['/', 'Honey'], ['/gulkand', 'Gulkand'], ['/eggs', 'Eggs'], ['/products', 'All products']].map(([h, t]) => <a key={h} href={h} {...cur(h)}>{t}</a>)}
+      </nav>
       <NavScript />
     </header>
   );
