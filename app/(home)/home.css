@@ -1681,8 +1681,9 @@ html.is-phone #food .fd-item { padding: 5px 0 6px; }
 #tickets .tk-avail.is-out { color: #b3261e; }
 #tickets .tk-avail:empty { display: none; }
 
-/* Phone sub-bar: very see-through so the page shows behind it */
+/* Phone sub-bar: soft cream, see-through, dark green words */
 @media (max-width: 860px) {
-  #navigation .nav__sub { background: rgb(24 44 30 / .32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: none; border-top-color: rgb(255 255 255 / .08); }
-  #navigation .nav__sub a { color: #fff; opacity: .95; text-shadow: 0 1px 3px rgb(0 0 0 / .85), 0 0 10px rgb(0 0 0 / .55); }
+  #navigation .nav__sub { background: rgb(246 238 216 / .58); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: none; border-top: 0; border-bottom: 1px solid rgb(70 89 59 / .15); }
+  #navigation .nav__sub a { color: #2d3a26; opacity: .85; text-shadow: none; }
+  #navigation .nav__sub a[aria-current="page"] { opacity: 1; font-weight: 700; border-bottom-color: #d99a1c; }
 }
