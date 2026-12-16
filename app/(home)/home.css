@@ -1667,3 +1667,11 @@ html.is-phone #lineup, html.is-phone #zones, html.is-phone #faq { padding-top: 6
 
 /* The last column's box was only 28px tall and cut off "1 chat": keep every box tall enough for its text */
 #partners .pt-pane { min-height: 62px; }
+
+/* Phone: the whole rate list fits on one screen: smaller jar picture and circle, tighter rows */
+html.is-phone #food .fd-grid { row-gap: 10px; }
+html.is-phone #food .fd-head { grid-column: 1 / 9; }
+html.is-phone #food .fd-wide { grid-column: 9 / -1; aspect-ratio: 1 / 1; border-radius: 12px; align-self: start; }
+html.is-phone #food .fd-ring { grid-column: 1 / 4; align-self: center; }
+html.is-phone #food .fd-board { grid-column: 4 / -1; }
+html.is-phone #food .fd-item { padding: 5px 0 6px; }
