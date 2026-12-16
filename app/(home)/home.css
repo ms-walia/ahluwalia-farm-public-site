@@ -1664,3 +1664,6 @@ html.is-phone #lineup, html.is-phone #zones, html.is-phone #faq { padding-top: 6
 
 /* Wide screens: a smaller Raw Farm Honey title that stops before the jar */
 @media (min-width: 861px) { #opening .op-title { font-size: min(5.3vw, 84px); } }
+
+/* The last column's box was only 28px tall and cut off "1 chat": keep every box tall enough for its text */
+#partners .pt-pane { min-height: 62px; }
