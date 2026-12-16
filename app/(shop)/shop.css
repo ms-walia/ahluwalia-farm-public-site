@@ -96,9 +96,9 @@ h2{font-weight:600;font-size:clamp(30px,5vw,50px)}h3{font-weight:600;font-size:2
   .gk-hero .gk-btn--ghost{color:var(--green-d);border-color:var(--green-d)}.gk-hero .gk-btn--ghost:hover{background:var(--green-d);color:#fff}
   .gk-hero__bg{left:auto;right:0;width:64%;-webkit-mask-image:linear-gradient(to right,transparent,#000 30%);mask-image:linear-gradient(to right,transparent,#000 30%)}
   .gk-hero__shade{display:none}
-  .gk-hero__txt{padding:0 20px 64px}
+  .gk-hero__txt{max-width:none;margin:0;padding:0 clamp(20px,2.4vw,36px) 64px}
   .gk-hero__txt>*{max-width:min(560px,48%)}
-  .gk-hero h1{color:var(--green-d);font-size:clamp(38px,4.6vw,66px);line-height:1;letter-spacing:-.02em}
+  .gk-hero h1{color:var(--green-d);font-size:clamp(40px,5vw,72px);line-height:.9;letter-spacing:-.05em;font-weight:600;text-transform:uppercase}
   .gk-lead{font-size:clamp(17px,1.6vw,22px);margin-top:16px}
 }
 .gk-btn--off{background:#d9d4c4;border-color:#d9d4c4;color:#6b6659;cursor:not-allowed;transform:none!important}

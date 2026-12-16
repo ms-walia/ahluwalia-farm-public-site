@@ -1661,3 +1661,6 @@ html.is-phone #lineup, html.is-phone #zones, html.is-phone #faq { padding-top: 6
   #navigation .nav__sub a { flex: 1 1 0; display: grid; place-items: center; font-size: 13px; font-weight: 500; text-decoration: none; color: inherit; opacity: .78; white-space: nowrap; border-bottom: 2px solid transparent; }
   #navigation .nav__sub a[aria-current="page"] { opacity: 1; font-weight: 600; border-bottom-color: var(--color-5, #fab839); }
 }
+
+/* Wide screens: a smaller Raw Farm Honey title that stops before the jar */
+@media (min-width: 861px) { #opening .op-title { font-size: min(5.3vw, 84px); } }
