@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { SELL_DISCOUNT, packsFor, BULK_KG, orderable, packPrice } from '@/lib/data/retail';
+import { sellAt, packsFor, BULK_KG, orderable, packPrice } from '@/lib/data/retail';
 import { WA_NUMBER } from '@/lib/config/site';
 import { useRetail } from './RetailProvider';
 
@@ -17,7 +17,7 @@ export default function ProductCard({ p }) {
     <article className={'rt-prod' + (can ? '' : p.ask && !out.includes(p.id) ? ' is-ask' : ' is-out')}>
       <div className="rt-prod__img">
         {p.images ? <div className="rt-prod__duo" role="img" aria-label={p.alt}>{p.images.map((m) => <figure key={m.src}><img src={m.src} alt="" width="400" height="400" loading="lazy" /><figcaption>{m.label}</figcaption></figure>)}</div> : p.image ? <img src={p.image} alt={p.alt} width="600" height="600" loading="lazy" /> : <div className="rt-prod__ph" aria-hidden="true"><span>{p.name}</span></div>}
-        {!can && <span className="rt-tag rt-tag--out">{p.ask && !out.includes(p.id) ? 'Ask for rate' : 'Out of stock'}{p.note ? ' · ' + p.note : ''}</span>}
+        {!can && <span className="rt-tag rt-tag--out">{out.includes(p.id) ? 'Out of stock' + (p.note ? ' · ' + p.note : '') : p.ask ? 'Ask for rate' : 'Coming soon'}</span>}
         {can && inBasket > 0 && <span className="rt-tag rt-tag--in">{inBasket} in order</span>}
       </div>
       <div className="rt-prod__body">
@@ -30,13 +30,13 @@ export default function ProductCard({ p }) {
                 <button key={k.grams} type="button" role="radio" aria-checked={grams === k.grams} className={grams === k.grams ? 'is-on' : ''} onClick={() => setGrams(k.grams)}>{k.label}</button>
               ))}
             </div>
-            {(() => { const price = packPrice(p, grams, bulk), mrp = p.mrp[grams], sell = mrp - SELL_DISCOUNT, off = mrp ? (SELL_DISCOUNT / mrp) * 100 : 0, profit = sell - price, gain = price ? (profit / price) * 100 : 0; return (
+            {(() => { const price = packPrice(p, grams, bulk), mrp = p.mrp[grams], sell = sellAt(p, grams), off = mrp ? ((mrp - sell) / mrp) * 100 : 0, profit = sell - price, gain = price ? (profit / price) * 100 : 0; return (
               <dl className="rt-math" aria-label={'Prices for ' + p.name + ' ' + (grams === 1000 ? '1 kg' : grams + ' g')}>
                 <div className="rt-math__sell"><dt>Sell at</dt><dd><s>{inr(mrp)}</s> <strong>{inr(sell)}</strong> <em>{off.toFixed(0)}% off</em></dd></div>
                 <div><dt>You pay</dt><dd>{inr(price)}</dd></div>
                 <div className="rt-math__profit"><dt>Your profit</dt><dd>{inr(profit)} <em>{gain.toFixed(1)}% profit</em></dd></div>
               </dl>); })()}
-            <p className="rt-prod__rate">{inr(p.rate.small)}/kg · {inr(p.rate.bulk)}/kg at {BULK_KG} kg or more</p>
+            <p className="rt-prod__rate">{p.rate.small === p.rate.bulk ? inr(p.rate.small) + '/kg, same rate at any quantity' : inr(p.rate.small) + '/kg · ' + inr(p.rate.bulk) + '/kg at ' + BULK_KG + ' kg or more'}</p>
             <div className="rt-step" aria-label={'Quantity of ' + p.name + ' ' + (grams === 1000 ? '1 kg' : grams + ' g')}>
               <button type="button" onClick={() => setQty(key, q - 1)} disabled={!q} aria-label="One fewer">−</button>
               <output>{q}</output>

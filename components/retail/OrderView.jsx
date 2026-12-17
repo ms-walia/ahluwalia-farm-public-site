@@ -2,7 +2,7 @@
 import PayBox from './PayBox';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { SELL_DISCOUNT, PACKS, findRetail } from '@/lib/data/retail';
+import { sellAt, PACKS, findRetail } from '@/lib/data/retail';
 import { useRetail, post } from './RetailProvider';
 import BulkMeter from './BulkMeter';
 
@@ -15,7 +15,7 @@ export default function OrderView() {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState(null);
   const reqId = useRef(null);
   const jars = lines.reduce((t, l) => t + l.qty, 0);
-  const sellTotal = priced ? priced.mrpTotal - SELL_DISCOUNT * jars : 0;
+  const sellTotal = priced ? priced.rows.reduce((t, r) => t + sellAt(findRetail(r.id), r.grams) * r.qty, 0) : 0;
 
   async function place() {
     setErr('');
@@ -74,7 +74,7 @@ export default function OrderView() {
         <dl>
           <div><dt>Total weight</dt><dd>{Math.round(priced.kg * 100) / 100} kg</dd></div>
           <div><dt>Rate</dt><dd>{priced.bulk ? '20 kg rate' : 'Below 20 kg'}</dd></div>
-          <div><dt>Sell at</dt><dd><s>{inr(priced.mrpTotal)}</s> <strong>{inr(sellTotal)}</strong> <em>{(priced.mrpTotal ? ((SELL_DISCOUNT * jars) / priced.mrpTotal) * 100 : 0).toFixed(0)}% off</em></dd></div>
+          <div><dt>Sell at</dt><dd><s>{inr(priced.mrpTotal)}</s> <strong>{inr(sellTotal)}</strong> <em>{(priced.mrpTotal ? ((priced.mrpTotal - sellTotal) / priced.mrpTotal) * 100 : 0).toFixed(0)}% off</em></dd></div>
           <div><dt>You pay</dt><dd>{inr(priced.subtotal)}</dd></div>
           <div className="rt-pf"><dt>Your profit</dt><dd>{inr(sellTotal - priced.subtotal)} <em>{(priced.subtotal ? ((sellTotal - priced.subtotal) / priced.subtotal) * 100 : 0).toFixed(1)}% profit</em></dd></div>
           <div className="rt-grand"><dt>Your total</dt><dd>{inr(priced.subtotal)}</dd></div>

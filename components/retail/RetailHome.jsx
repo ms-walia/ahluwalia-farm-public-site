@@ -15,7 +15,7 @@ const STEPS = [
 
 export default function RetailHome() {
   const { user, count, priced, out } = useRetail();
-  const honeys = RETAIL_PRODUCTS.filter((p) => orderable(p) && !out.includes(p.id));
+  const honeys = RETAIL_PRODUCTS.filter((p) => !p.cat && orderable(p) && !out.includes(p.id));
   return (
     <>
       <section className="rt-hero">
