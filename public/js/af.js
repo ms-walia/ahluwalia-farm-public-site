@@ -65,11 +65,12 @@
   .af-cc{display:grid;place-items:center;min-width:58px;border-radius:12px;border:1px solid rgb(251 246 233 / .28);background:rgb(0 0 0 / .25);font-size:18px}
   .af-go{min-height:52px;border:0;border-radius:999px;background:#f4b630;color:#120d05;font:600 17px "Asta Sans",Arial,sans-serif;cursor:pointer}
   .af-go:hover{background:#ffc94f}
-  .af-vb{min-height:50px;border-radius:999px;background:transparent;border:1px solid rgb(251 246 233 / .22);color:#8f8a78;font:600 16px "Asta Sans",Arial,sans-serif;cursor:pointer;transition:color .2s,border-color .2s,box-shadow .2s}
+  .af-vb{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 14px;border-radius:999px;background:rgb(0 0 0 / .2);border:1px solid rgb(251 246 233 / .22);color:#8f8a78;font:600 14px "Asta Sans",Arial,sans-serif;cursor:pointer;transition:color .2s,border-color .2s,box-shadow .2s}
+  .vf-wrap{position:relative;display:block}.vf-wrap:has(.af-vb:not([hidden])) input{padding-right:112px}
   .af-vb.is-on{color:#f4b630;border-color:#f4b630}
   .af-vb.is-glow{color:#f4b630;border-color:#f4b630;animation:af-pulse 1.1s ease-in-out 3}
   .af-vb.is-done{color:#bfe8b0;border-color:#bfe8b0}
-  @keyframes af-pulse{0%,100%{box-shadow:0 0 0 0 rgb(244 182 48 / .0)}50%{box-shadow:0 0 0 5px rgb(244 182 48 / .45),0 0 14px 2px rgb(244 182 48 / .5)}}
+  @keyframes af-pulse{0%,100%{box-shadow:0 0 0 0 rgb(244 182 48 / 0)}50%{box-shadow:0 0 0 4px rgb(244 182 48 / .45),0 0 12px 2px rgb(244 182 48 / .5)}}
   .af-go.is-grey{background:rgb(251 246 233 / .18);color:#d8d2bd}
   .af-go.is-grey:hover{background:rgb(251 246 233 / .24)}
   .af-go[disabled]{opacity:.65;cursor:default}
@@ -96,12 +97,11 @@
     <p id="af-sub">Enter your mobile number. We will send you a one-time code.</p>
     <form id="af-fe" novalidate hidden class="af-card" style="padding:0;border:0;background:none;box-shadow:none;width:auto">
       <label for="af-name-e" id="af-wn" hidden>Your name<input id="af-name-e" type="text" autocomplete="name" placeholder="Full name"></label>
-      <label for="af-email">Email<input id="af-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label for="af-email">Email<span class="vf-wrap"><input id="af-email" type="email" autocomplete="email" placeholder="you@example.com"><button class="af-vb" id="af-verify" type="button" hidden aria-label="Verify email">Verify</button></span></label>
       <label for="af-phone-e" id="af-wp" hidden>Mobile number (for delivery and tracking)<span class="af-row"><span class="af-cc">+91</span><input id="af-phone-e" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></span></label>
       <label for="af-pw" id="af-wpw">Password<span class="pw-wrap"><input id="af-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="pw-eye" id="af-eye" aria-label="Show password" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
       <p class="af-err" id="af-ee" role="alert"></p>
       <p class="af-ok" id="af-eo" role="status"></p>
-      <button class="af-vb" id="af-verify" type="button" hidden>Verify email</button>
       <button class="af-go" id="af-ego" type="submit">Log in</button>
       <div id="af-g" hidden style="display:grid;justify-items:center"></div>
       <button class="af-link" id="af-swap" type="button">New here? Create an account</button>
@@ -147,7 +147,7 @@
     const v = $('af-verify'), g = $('af-ego'), su = emode === 'signup';
     v.hidden = !su; g.classList.toggle('is-grey', su && !everified);
     v.disabled = state === 'sent' || everified;
-    v.textContent = everified ? 'Email verified ✓' : state === 'sent' ? 'Link sent. Open it in your email (check spam)' : state === 'busy' ? 'Sending…' : 'Verify email';
+    v.textContent = everified ? 'Verified ✓' : state === 'sent' ? 'Link sent' : state === 'busy' ? 'Sending…' : 'Verify';
     v.classList.toggle('is-on', !everified && !!$('af-email').value.trim());   // grey while the email box is empty, lit once they start typing
     v.classList.toggle('is-done', everified);
     v.classList.remove('is-glow');
@@ -279,7 +279,7 @@
       if (gb) gb.disabled = false; gr.idToken = gtoken; googleDone(gr); return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('af-ee').textContent = 'Enter a valid email address.'; return; }
-    if (emode === 'signup' && !everified) { $('af-ee').textContent = 'Please verify your email first. Tap "Verify email".'; const v = $('af-verify'); v.classList.remove('is-glow'); void v.offsetWidth; v.classList.add('is-glow'); return; }
+    if (emode === 'signup' && !everified) { $('af-ee').textContent = 'Please verify your email first. Tap "Verify".'; const v = $('af-verify'); v.classList.remove('is-glow'); void v.offsetWidth; v.classList.add('is-glow'); return; }
     if (emode !== 'reset' && password.length < 6) { $('af-ee').textContent = 'Password must be at least 6 characters.'; return; }
     if (emode === 'signup' && name.length < 2) { $('af-ee').textContent = 'Please enter your name.'; return; }
     if ((emode === 'signup' || emode === 'details') && !/^[6-9]\d{9}$/.test(ph)) { $('af-ee').textContent = 'Enter a valid 10-digit mobile number.'; return; }

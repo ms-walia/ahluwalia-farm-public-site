@@ -57,7 +57,7 @@ export async function POST(req) {
       if (name.length < 2) return json({ error: 'Please enter your name.' }, 400);
       if (!validPhone(phone)) return json({ error: 'Enter a valid 10-digit mobile number. We use it for delivery and order tracking.' }, 400);
       let u;
-      try { u = await signIn(email, password); } catch (e) { if (['EMAIL_NOT_FOUND', 'INVALID_LOGIN_CREDENTIALS', 'INVALID_PASSWORD'].includes(e.code)) return json({ needVerify: true, error: 'Please verify your email first. Tap "Verify email".' }, 403); throw e; }
+      try { u = await signIn(email, password); } catch (e) { if (['EMAIL_NOT_FOUND', 'INVALID_LOGIN_CREDENTIALS', 'INVALID_PASSWORD'].includes(e.code)) return json({ needVerify: true, error: 'Please verify your email first. Tap "Verify".' }, 403); throw e; }
       if (!(await isVerified(u.idToken))) return json({ needVerify: true, error: 'Please verify your email first. Open the link we sent to ' + email + '.' }, 403);
       await saveProfile(u.idToken, name, phone);
       await setSession({ phone, name, email });

@@ -36,7 +36,7 @@ export default function Combo({ id, title, value, onChange, options, free = fals
   return (
     <div className="lbl">
       <span id={id + '-t'}>{title}</span>
-      <div className="combo" ref={root}>
+      <div className={'combo' + (open ? ' is-open' : '')} ref={root}>
         {free
           ? <input id={id} value={value} onChange={(e) => { onChange(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={key} placeholder={placeholder} autoComplete={autoComplete} role="combobox" aria-expanded={open} aria-controls={id + '-l'} aria-labelledby={id + '-t'} />
           : <button id={id} type="button" className="combo__btn" onClick={() => setOpen(!open)} onKeyDown={key} aria-haspopup="listbox" aria-expanded={open} aria-labelledby={id + '-t ' + id}>{value || placeholder}</button>}
