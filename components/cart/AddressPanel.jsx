@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { STATES } from '@/lib/data/states';
 import { CITIES } from '@/lib/data/cities';
+import Combo from './Combo';
 import { validPin, validPhone } from '@/lib/clean';
 
 const EMPTY = { name: '', phone: '', line: '', city: '', state: 'Punjab', pin: '' };
@@ -93,9 +94,8 @@ export default function AddressPanel({ AF, user, addrs, sel, setSel }) {
           <label>Name for delivery<input value={form.name} onChange={set('name')} autoComplete="name" /></label>
           <label>Phone number<input value={form.phone} onChange={set('phone')} type="tel" inputMode="numeric" maxLength={10} autoComplete="tel-national" /></label>
           <label>House, street, area<textarea value={form.line} onChange={set('line')} autoComplete="street-address" /></label>
-          <label>City<input value={form.city} onChange={set('city')} autoComplete="address-level2" list="af-cities" placeholder="Choose from the list or type" /></label>
-          <datalist id="af-cities">{(CITIES[form.state] || []).map((c) => <option key={c} value={c} />)}</datalist>
-          <label>State<select value={form.state} onChange={set('state')} autoComplete="address-level1">{STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
+          <Combo id="af-state" title="State" value={form.state} onChange={(v) => setForm((f) => ({ ...f, state: v }))} options={STATES} />
+          <Combo id="af-city" title="City" free value={form.city} onChange={(v) => setForm((f) => ({ ...f, city: v }))} options={CITIES[form.state] || []} placeholder="Choose from the list or type" autoComplete="address-level2" />
           <label>Pincode<input value={form.pin} onChange={set('pin')} inputMode="numeric" maxLength={6} autoComplete="postal-code" placeholder="143001" /></label>
           {pinNote && <p className="s">{pinNote}</p>}
           <p className="err" role="alert">{formErr}</p>
