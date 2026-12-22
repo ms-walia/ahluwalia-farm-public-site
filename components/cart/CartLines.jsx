@@ -1,6 +1,9 @@
 import { FREE_DELIVERY_AT, DISCOUNT } from '@/lib/data/catalog';
 import { fmt } from './format';
 
+const IMG = { multiflora: 'm-multi', mustard: 'm-mustard', jamun: 'm-jamun', ajwain: 'm-ajwain', kashmiri: 'm-kashmiri' };
+const thumb = (id) => { const k = /^honey-([a-z]+)-/.exec(String(id)); return k && IMG[k[1]] ? '/images/' + IMG[k[1]] + '.webp' : null; };
+
 // The jars in the cart with quantity buttons, and the price summary below them.
 export default function CartLines({ AF, items, addr, quote, quoteErr, done }) {
   const has = items.length > 0;
@@ -18,13 +21,16 @@ export default function CartLines({ AF, items, addr, quote, quoteErr, done }) {
       <ul className="lines">
         {items.map((it, idx) => (
           <li className="line" key={it.id}>
-            <div>
+            <div className="th">
+              {thumb(it.id) && <img src={thumb(it.id)} alt="" width="64" height="64" loading="lazy" />}
+              <div>
               <b>{it.name}</b>
               <div className="meta">{it.size} · {fmt(it.price)} each{it.mrp > it.price ? ' (was ' + fmt(it.mrp) + ')' : ''}</div>
               <div className="qty">
                 <button type="button" aria-label="Fewer" onClick={() => setQty(idx, it.qty - 1)}>−</button>
                 <output>{it.qty}</output>
                 <button type="button" aria-label="More" onClick={() => setQty(idx, it.qty + 1)}>+</button>
+              </div>
               </div>
             </div>
             <div><div className="sum">{fmt(it.price * it.qty)}</div><button className="rm" type="button" onClick={() => remove(idx)}>Remove</button></div>

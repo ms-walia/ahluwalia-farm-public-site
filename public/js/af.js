@@ -34,7 +34,15 @@
     user: () => get('af-user', null),
     logout() { set('af-user', null); emit(); fetch('/api/auth/logout', { method: 'POST' }).catch(() => {}); },
     addresses() { const u = auth.user(); return u ? (get('af-addrs', {})[u.phone] || []) : []; },
-    saveAddresses(list) { const u = auth.user(); if (!u) return; const all = get('af-addrs', {}); all[u.phone] = list; set('af-addrs', all); emit(); }
+    saveAddresses(list) { const u = auth.user(); if (!u) return; const all = get('af-addrs', {}); all[u.phone] = list; set('af-addrs', all); emit(); fetch('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ addresses: list }) }).catch(() => {}); },
+    // Addresses are kept on the account too: combine this device's list with the account's, so they follow the customer to any device.
+    mergeAddresses(server) {
+      const u = auth.user(); if (!u) return; const all = get('af-addrs', {}), local = all[u.phone] || [];
+      const merged = [...server, ...local.filter(a => !server.some(s => s.id === a.id))];
+      if (JSON.stringify(merged) !== JSON.stringify(local)) { all[u.phone] = merged; set('af-addrs', all); emit(); }
+      if (merged.length !== server.length) fetch('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ addresses: merged }) }).catch(() => {});
+    },
+    pullAddresses() { if (!auth.user()) return; fetch('/api/profile?a=1').then(r => r.ok ? r.json() : null).then(j => { if (j && j.addresses) auth.mergeAddresses(j.addresses); }).catch(() => {}); }
   };
 
   /* ---------- delivery ---------- */
@@ -137,7 +145,7 @@
     if (r.data.needDetails) { gtoken = gtoken || r.idToken; $('af-email').value = r.data.email || ''; $('af-name-e').value = r.data.name || ''; setMode('details'); $('af-sub').textContent = 'Add your name and mobile number to finish.'; setTimeout(() => $('af-phone-e').focus(), 30); return; }
     if (!r.ok) { $('af-ee').textContent = r.data.error || 'Google sign-in did not work. Please try again.'; return; }
     const u = r.data.user; set('af-user', u);
-    const cb = pending; modal.hidden = true; pending = null; gtoken = ''; emit();
+    const cb = pending; modal.hidden = true; pending = null; gtoken = ''; emit(); auth.pullAddresses();
     if (cb) cb();
   }
   function showGoogle() {
@@ -200,7 +208,7 @@
     if (!r.ok) { $('af-e2').textContent = r.data.error || 'That code is not right. Try again.'; return; }
     const k = get('af-known', {}); k[phone] = name; set('af-known', k);
     set('af-user', { phone, name });
-    const cb = pending; modal.hidden = true; pending = null; emit();
+    const cb = pending; modal.hidden = true; pending = null; emit(); auth.pullAddresses();
     if (cb) cb();
   });
   $('af-toemail').onclick = () => showEmail(lastMsg);
@@ -230,7 +238,7 @@
     if (!r.ok) { $('af-ee').textContent = r.data.error || 'Something went wrong. Please try again.'; return; }
     if (emode === 'reset') { $('af-eo').textContent = 'If an account exists for this email, a reset link is on its way. Check your inbox and spam.'; return; }
     const u = r.data.user; set('af-user', u);
-    const cb = pending; modal.hidden = true; pending = null; $('af-pw').value = ''; emit();
+    const cb = pending; modal.hidden = true; pending = null; $('af-pw').value = ''; emit(); auth.pullAddresses();
     if (cb) cb();
   });
   const requireLogin = (cb, msg) => { if (auth.user()) { cb(); } else open(cb, msg); };
@@ -254,7 +262,7 @@
     btn.onclick = () => {
       const u = auth.user();
       if (!u) { open(); return; }
-      menu.innerHTML = '<b></b><span></span><a href="/cart">Cart and checkout</a><a href="/track">Track an order</a><button class="af-link" type="button">Log out</button>';
+      menu.innerHTML = '<b></b><span></span><a href="/profile">My profile and orders</a><a href="/cart">Cart and checkout</a><a href="/track">Track an order</a><button class="af-link" type="button">Log out</button>';
       menu.querySelector('b').textContent = u.name; menu.querySelector('span').textContent = u.email || ('+91 ' + u.phone);
       menu.querySelector('button').onclick = () => { auth.logout(); menu.hidden = true; };
       menu.hidden = !menu.hidden;
@@ -263,6 +271,7 @@
     listeners.push(paintBtn); paintBtn();
   }
   addEventListener('storage', emit);
+  auth.pullAddresses();
 
   window.AF = { CFG, cart, auth, delivery, fmt, requireLogin, openLogin: open, onChange: f => listeners.push(f), post };
 })();
