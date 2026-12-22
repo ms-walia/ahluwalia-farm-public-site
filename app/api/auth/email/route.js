@@ -2,16 +2,32 @@ import { json, readJson } from '@/lib/server/http';
 import { limited } from '@/lib/server/limit';
 import { setSession } from '@/lib/server/session';
 import { clean, validPhone } from '@/lib/clean';
-import { emailLoginOn, signUp, signIn, saveProfile, sendReset, friendly } from '@/lib/server/firebase';
+import { emailLoginOn, signUp, signIn, signInWithGoogle, saveProfile, sendReset, friendly } from '@/lib/server/firebase';
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
-// Body: { mode: 'signup' | 'login' | 'reset', email, password, name?, phone? }
+// Body: { mode: 'signup' | 'login' | 'reset', email, password, name?, phone? } or { mode: 'google', idToken, name?, phone? }
 export async function POST(req) {
   if (!emailLoginOn()) return json({ error: 'Email login is not switched on yet.' }, 501);
-  const b = await readJson(req, 1000);
+  const b = await readJson(req, 4000);
   const mode = b?.mode;
   if (limited(req, mode === 'reset' ? 'email-reset' : 'email-auth', mode === 'reset' ? 5 : 12, 10 * 60 * 1000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);
+  if (mode === 'google') {
+    const gt = String(b?.idToken ?? '');
+    if (gt.length < 20 || gt.length > 3500) return json({ error: 'Google sign-in did not work. Please try again.' }, 400);
+    try {
+      const origin = req.headers.get('origin') || 'https://' + (req.headers.get('x-forwarded-host') || req.headers.get('host'));
+      const u = await signInWithGoogle(gt, origin);
+      const nn = u.name || clean(b?.name, 60), pp = u.phone || String(b?.phone ?? '').replace(/\D/g, '').slice(-10);
+      if (nn.length < 2 || !validPhone(pp)) return json({ needDetails: true, email: u.email, name: nn, error: 'Add your name and mobile number to finish.' }, 409);
+      if (nn !== u.name || pp !== u.phone) await saveProfile(u.idToken, nn, pp);
+      await setSession({ phone: pp, name: nn, email: u.email });
+      return json({ ok: true, user: { phone: pp, name: nn, email: u.email } });
+    } catch (e) {
+      console.error('firebase google auth:', e.code || e.message);
+      return json({ error: friendly(e) }, e.code && e.code !== 'FIREBASE_ERROR' ? 401 : 503);
+    }
+  }
   const email = clean(b?.email, 200).toLowerCase();
   if (!EMAIL.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
   try {

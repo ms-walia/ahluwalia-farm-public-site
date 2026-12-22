@@ -35,6 +35,7 @@ npm run build && npm start     # production check
 - [ ] `AUTH_SECRET` (random string), `ADMIN_PASSWORD`, `NEXT_PUBLIC_SITE_URL` set on the host.
 - [ ] **Database**: add free Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). Without it orders sit in server memory and disappear. `/ansh` shows which mode you are in.
 - [ ] **Login**: today any phone number logs in with the demo code `123456`. Connect a real SMS provider (MSG91, Twilio or Firebase) in `app/api/auth/send` and `verify`, then set `ALLOW_DEMO_OTP=false`.
+- [ ] **Continue with Google** (optional): create a Web OAuth client ID in Google Cloud console, add the site address under Authorized JavaScript origins, turn on Google in Firebase > Authentication > Sign-in method (add the client ID under Web SDK configuration), then set `GOOGLE_CLIENT_ID`. Blank = the button is hidden.
 - [ ] Policies reviewed (see above).
 - [ ] Razorpay: put the keys in env, add webhook `https://YOUR-DOMAIN/api/payment/webhook` (events `payment.captured`, `order.paid`) with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Test with test keys, then swap to live keys.
 - [ ] Shiprocket: create an **API user** (Settings > API), put its email/password in env, set `SHIPROCKET_PICKUP_LOCATION` (name exactly as in the panel) and `SHIPROCKET_PICKUP_PINCODE`. Set the real packed box size in `lib/shiprocket.js` (`length/breadth/height`). The Shiprocket code follows their public docs but has not been run against a live account: ship one test order first.

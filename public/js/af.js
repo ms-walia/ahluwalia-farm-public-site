@@ -84,6 +84,7 @@
       <p class="af-err" id="af-ee" role="alert"></p>
       <p class="af-ok" id="af-eo" role="status"></p>
       <button class="af-go" id="af-ego" type="submit">Log in</button>
+      <div id="af-g" hidden style="display:grid;justify-items:center"></div>
       <button class="af-link" id="af-swap" type="button">New here? Create an account</button>
       <button class="af-link" id="af-forgot" type="button">Forgot password?</button>
       <button class="af-link" id="af-tophone" type="button" hidden>Use mobile number instead</button>
@@ -108,7 +109,7 @@
   let pending = null, phone = '';
 
   const known = p => get('af-known', {})[p];
-  let cfg = null, emode = 'login', lastMsg = '';
+  let cfg = null, emode = 'login', lastMsg = '', gtoken = '', gscript = null;
   const loadCfg = () => cfg ? Promise.resolve(cfg) : fetch('/api/config').then(r => r.json()).catch(() => ({})).then(c => (cfg = c));
   function showPhone(msg) {
     $('af-fe').hidden = true; $('af-f1').hidden = false; $('af-f2').hidden = true; $('af-e1').textContent = ''; $('af-e2').textContent = '';
@@ -127,12 +128,35 @@
     $('af-forgot').hidden = su || rs;
     $('af-sub').textContent = rs ? 'Enter your email and we will send you a link to set a new password.' : su ? 'Create your account with your email.' : (keepMsg && lastMsg) || 'Log in with your email and password.';
     $('af-ee').textContent = ''; $('af-eo').textContent = '';
+    if (m !== 'details') gtoken = '';
+    $('af-g').hidden = !(cfg && cfg.googleClientId) || rs || m === 'details';
+    if (m === 'details' && gtoken) { $('af-wpw').hidden = true; }
+  }
+  /* "Continue with Google" (Google Identity Services) */
+  function googleDone(r) {
+    if (r.data.needDetails) { gtoken = gtoken || r.idToken; $('af-email').value = r.data.email || ''; $('af-name-e').value = r.data.name || ''; setMode('details'); $('af-sub').textContent = 'Add your name and mobile number to finish.'; setTimeout(() => $('af-phone-e').focus(), 30); return; }
+    if (!r.ok) { $('af-ee').textContent = r.data.error || 'Google sign-in did not work. Please try again.'; return; }
+    const u = r.data.user; set('af-user', u);
+    const cb = pending; modal.hidden = true; pending = null; gtoken = ''; emit();
+    if (cb) cb();
+  }
+  function showGoogle() {
+    if (!cfg || !cfg.googleClientId) return;
+    const draw = () => {
+      const g = window.google && window.google.accounts && window.google.accounts.id; if (!g) return;
+      g.initialize({ client_id: cfg.googleClientId, callback: async resp => { const idToken = resp.credential; gtoken = idToken; const r = await post('/api/auth/email', { mode: 'google', idToken }); r.idToken = idToken; googleDone(r); } });
+      const box = $('af-g'); box.textContent = '';
+      g.renderButton(box, { type: 'standard', theme: 'filled_black', shape: 'pill', size: 'large', text: 'continue_with', width: Math.max(200, Math.min(368, box.clientWidth || 300)) });
+    };
+    if (window.google && window.google.accounts) { draw(); return; }
+    if (!gscript) { gscript = document.createElement('script'); gscript.src = 'https://accounts.google.com/gsi/client'; gscript.async = true; document.head.appendChild(gscript); }
+    gscript.addEventListener('load', draw, { once: true });
   }
   function showEmail(msg) {
     lastMsg = msg || '';
     $('af-f1').hidden = true; $('af-f2').hidden = true; $('af-fe').hidden = false;
     $('af-tophone').hidden = !(cfg && cfg.phoneLogin);
-    setMode('login', true); setTimeout(() => $('af-email').focus(), 30);
+    setMode('login', true); showGoogle(); setTimeout(() => $('af-email').focus(), 30);
   }
   function open(cb, msg) {
     pending = cb || null; modal.hidden = false;
@@ -188,6 +212,13 @@
     const email = $('af-email').value.trim(), password = $('af-pw').value;
     const name = $('af-name-e').value.trim(), ph = $('af-phone-e').value.replace(/\D/g, '');
     $('af-ee').textContent = ''; $('af-eo').textContent = '';
+    if (gtoken && emode === 'details') {
+      if (name.length < 2) { $('af-ee').textContent = 'Please enter your name.'; return; }
+      if (!/^[6-9]\d{9}$/.test(ph)) { $('af-ee').textContent = 'Enter a valid 10-digit mobile number.'; return; }
+      const gb = e.submitter; if (gb) gb.disabled = true;
+      const gr = await post('/api/auth/email', { mode: 'google', idToken: gtoken, name, phone: ph });
+      if (gb) gb.disabled = false; gr.idToken = gtoken; googleDone(gr); return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('af-ee').textContent = 'Enter a valid email address.'; return; }
     if (emode !== 'reset' && password.length < 6) { $('af-ee').textContent = 'Password must be at least 6 characters.'; return; }
     if (emode === 'signup' && name.length < 2) { $('af-ee').textContent = 'Please enter your name.'; return; }
