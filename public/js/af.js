@@ -234,6 +234,7 @@
     const btn = e.submitter; if (btn) btn.disabled = true;
     const r = await post('/api/auth/email', { mode: emode === 'details' ? 'login' : emode, email, password, name, phone: ph });
     if (btn) btn.disabled = false;
+    if (r.data.verifyEmail) { setMode('login'); $('af-eo').textContent = 'Almost done. We sent a verification link to ' + r.data.email + '. Open it, then log in here. Check your spam folder too.'; $('af-pw').value = ''; return; }
     if (r.data.needDetails) { setMode('details'); $('af-sub').textContent = 'Add your name and mobile number to finish.'; return; }
     if (!r.ok) { $('af-ee').textContent = r.data.error || 'Something went wrong. Please try again.'; return; }
     if (emode === 'reset') { $('af-eo').textContent = 'If an account exists for this email, a reset link is on its way. Check your inbox and spam.'; return; }

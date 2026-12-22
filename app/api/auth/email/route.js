@@ -2,7 +2,7 @@ import { json, readJson } from '@/lib/server/http';
 import { limited } from '@/lib/server/limit';
 import { setSession } from '@/lib/server/session';
 import { clean, validPhone } from '@/lib/clean';
-import { emailLoginOn, signUp, signIn, signInWithGoogle, saveProfile, sendReset, friendly } from '@/lib/server/firebase';
+import { emailLoginOn, signUp, signIn, signInWithGoogle, sendVerify, isVerified, saveProfile, sendReset, friendly } from '@/lib/server/firebase';
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
@@ -41,11 +41,15 @@ export async function POST(req) {
       if (name.length < 2) return json({ error: 'Please enter your name.' }, 400);
       if (!validPhone(phone)) return json({ error: 'Enter a valid 10-digit mobile number. We use it for delivery and order tracking.' }, 400);
       const u = await signUp(email, password, name, phone);
-      await setSession({ phone: u.phone, name: u.name, email });
-      return json({ ok: true, user: { phone: u.phone, name: u.name, email } });
+      await sendVerify(u.idToken); // no login yet: the customer must click the link we email first
+      return json({ ok: true, verifyEmail: true, email });
     }
     if (mode === 'login') {
       const u = await signIn(email, password);
+      if (!(await isVerified(u.idToken))) {
+        if (!limited(req, 'email-verify', 3, 10 * 60 * 1000)) await sendVerify(u.idToken).catch(() => {}); // resend the link, at most 3 times per 10 minutes
+        return json({ needVerify: true, error: 'Please verify your email first. We have sent a link to ' + email + '. Open it, then log in here. Check your spam folder too.' }, 403);
+      }
       let { name: n, phone: p } = u;
       if (!n || !p) { // account made in the Firebase console, or older: ask once for the missing details
         const nn = n || name, pp = p || phone;
