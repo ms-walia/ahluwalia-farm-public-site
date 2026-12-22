@@ -52,6 +52,8 @@
   const css = `
   .af-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgb(10 14 8 / .72);font-family:"Asta Sans","Noto Sans Gurmukhi",Arial,sans-serif}
   .af-modal[hidden],.af-modal [hidden]{display:none!important}
+  html.af-lock,html.af-lock body{overflow:hidden!important}
+  .af-modal{overscroll-behavior:contain;overflow-y:auto}
   .af-card{width:min(100%,420px);background:#1f3f2a;color:#fbf6e9;border:1px solid rgb(251 246 233 / .22);border-radius:22px;padding:26px;display:grid;gap:14px;box-shadow:0 24px 60px rgb(0 0 0 / .45)}
   .af-card h2{margin:0;font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.05}
   .af-card p{margin:0;color:#d8d2bd;font-size:15px}
@@ -79,7 +81,7 @@
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
   const modal = document.createElement('div');
-  modal.className = 'af-modal'; modal.hidden = true;
+  modal.className = 'af-modal'; modal.hidden = true; modal.setAttribute('data-lenis-prevent', '');
   modal.innerHTML = `<div class="af-card" role="dialog" aria-modal="true" aria-labelledby="af-title">
     <button class="af-x" type="button" aria-label="Close">×</button>
     <h2 id="af-title">Log in or sign up</h2>
@@ -114,6 +116,12 @@
   </div>`;
   document.body.appendChild(modal);
   const $ = id => modal.querySelector('#' + id);
+  // While the login popup is open the page behind it must not scroll (including the home page's smooth scroller).
+  new MutationObserver(() => {
+    const on = !modal.hidden;
+    document.documentElement.classList.toggle('af-lock', on);
+    if (window.lenis) { if (on) window.lenis.stop(); else window.lenis.start(); }
+  }).observe(modal, { attributes: true, attributeFilter: ['hidden'] });
   let pending = null, phone = '';
 
   const known = p => get('af-known', {})[p];
