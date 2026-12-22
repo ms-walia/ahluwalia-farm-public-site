@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { STATES } from '@/lib/data/states';
+import { CITIES } from '@/lib/data/cities';
 import { validPin, validPhone } from '@/lib/clean';
 
 const EMPTY = { name: '', phone: '', line: '', city: '', state: 'Punjab', pin: '' };
@@ -10,7 +11,6 @@ export default function AddressPanel({ AF, user, addrs, sel, setSel }) {
   const [form, setForm] = useState(EMPTY);
   const [formErr, setFormErr] = useState('');
   const [pinNote, setPinNote] = useState('');
-  const [locBusy, setLocBusy] = useState(false);
   const filled = useRef({ city: '', state: '' }); // what the lookup put in, so we never overwrite the customer's own typing
 
   // The form is open when asked for, or when there is no saved address yet (derived, so it can never get stuck open).
@@ -52,22 +52,23 @@ export default function AddressPanel({ AF, user, addrs, sel, setSel }) {
     const a = { id: 'a' + Date.now(), name: v('name'), phone, line: v('line'), city: v('city'), state: form.state, pin: v('pin') };
     setSel(a.id); AF.auth.saveAddresses([...addrs, a]); setForm(EMPTY); setShowForm(false);
   }
-  // "Use my current location": browser coordinates -> /api/reverse -> fills the form. The customer can still edit everything.
-  async function useLocation() {
-    if (!navigator.geolocation) { setPinNote('This browser cannot share your location. Please type your address.'); return; }
-    setLocBusy(true); setPinNote('Finding your location…');
+  // When the address form opens, ask the browser for the location once and fill in city, state and pincode. The street is left for the customer to type.
+  const triedLoc = useRef(false);
+  function autoLocate() {
+    if (!navigator.geolocation) return;
+    setPinNote('Finding your city and pincode…');
     navigator.geolocation.getCurrentPosition(async (pos) => {
       try {
         const r = await fetch('/api/reverse?lat=' + pos.coords.latitude + '&lon=' + pos.coords.longitude);
         const j = await r.json();
-        if (!r.ok) { setPinNote(j.error || 'We could not find your address. Please type it.'); return; }
+        if (!r.ok || !(j.city || j.pin)) { setPinNote(''); return; }
         filled.current = { city: j.city || '', state: j.state || '' };
-        setForm((f) => ({ ...f, line: j.line || f.line, city: j.city || f.city, state: j.state || f.state, pin: j.pin || f.pin }));
-        setPinNote('Please check the address below and add your house or flat number.');
-      } catch (e) { setPinNote('No connection. Please type your address.'); }
-      finally { setLocBusy(false); }
-    }, (err) => { setLocBusy(false); setPinNote(err && err.code === 1 ? 'Location is switched off for this site. Please type your address.' : 'We could not get your location. Please type your address.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+        setForm((f) => ({ ...f, city: f.city.trim() ? f.city : j.city || f.city, state: f.state === EMPTY.state && j.state ? j.state : f.state, pin: f.pin ? f.pin : j.pin || f.pin }));
+        setPinNote('We filled in your city, state and pincode from your location. Please check them and type your street address.');
+      } catch (e) { setPinNote(''); }
+    }, () => setPinNote(''), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
+  useEffect(() => { if (formOpen && !triedLoc.current) { triedLoc.current = true; autoLocate(); } }, [formOpen]); // eslint-disable-line
   function openForm() { setForm({ ...EMPTY, name: user.name, phone: user.phone }); setShowForm(true); }
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -89,12 +90,11 @@ export default function AddressPanel({ AF, user, addrs, sel, setSel }) {
       {!formOpen && <button className="ghost" type="button" style={{ marginTop: 12 }} onClick={openForm}>+ Add a new address</button>}
       {formOpen && (
         <form onSubmit={saveAddress} noValidate style={{ marginTop: 14 }}>
-          <button className="ghost" type="button" disabled={locBusy} onClick={useLocation}>{locBusy ? 'Finding your location…' : 'Use my current location'}</button>
-          <p className="s">We fill in the address from your location. Please read it carefully and correct anything that is not right, and add your house or flat number.</p>
           <label>Name for delivery<input value={form.name} onChange={set('name')} autoComplete="name" /></label>
           <label>Phone number<input value={form.phone} onChange={set('phone')} type="tel" inputMode="numeric" maxLength={10} autoComplete="tel-national" /></label>
           <label>House, street, area<textarea value={form.line} onChange={set('line')} autoComplete="street-address" /></label>
-          <label>City<input value={form.city} onChange={set('city')} autoComplete="address-level2" /></label>
+          <label>City<input value={form.city} onChange={set('city')} autoComplete="address-level2" list="af-cities" placeholder="Choose from the list or type" /></label>
+          <datalist id="af-cities">{(CITIES[form.state] || []).map((c) => <option key={c} value={c} />)}</datalist>
           <label>State<select value={form.state} onChange={set('state')} autoComplete="address-level1">{STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
           <label>Pincode<input value={form.pin} onChange={set('pin')} inputMode="numeric" maxLength={6} autoComplete="postal-code" placeholder="143001" /></label>
           {pinNote && <p className="s">{pinNote}</p>}
