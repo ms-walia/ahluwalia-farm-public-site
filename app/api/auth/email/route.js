@@ -2,16 +2,17 @@ import { json, readJson } from '@/lib/server/http';
 import { limited } from '@/lib/server/limit';
 import { setSession } from '@/lib/server/session';
 import { clean, validPhone } from '@/lib/clean';
-import { emailLoginOn, signUp, signIn, signInWithGoogle, sendVerify, isVerified, saveProfile, sendReset, friendly } from '@/lib/server/firebase';
+import { emailLoginOn, signUp, createAccount, signIn, signInWithGoogle, sendVerify, isVerified, saveProfile, sendReset, friendly } from '@/lib/server/firebase';
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
-// Body: { mode: 'signup' | 'login' | 'reset', email, password, name?, phone? } or { mode: 'google', idToken, name?, phone? }
+// Body: { mode: 'verify' | 'checkverify' | 'signup' | 'login' | 'reset', email, password, name?, phone? } or { mode: 'google', idToken, name?, phone? }
 export async function POST(req) {
   if (!emailLoginOn()) return json({ error: 'Email login is not switched on yet.' }, 501);
   const b = await readJson(req, 4000);
   const mode = b?.mode;
-  if (limited(req, mode === 'reset' ? 'email-reset' : 'email-auth', mode === 'reset' ? 5 : 12, 10 * 60 * 1000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);
+  const [lk, lmax] = mode === 'reset' ? ['email-reset', 5] : mode === 'checkverify' ? ['email-check', 150] : mode === 'verify' ? ['email-verify-send', 8] : ['email-auth', 12];
+  if (limited(req, lk, lmax, 10 * 60 * 1000)) return json({ error: 'Too many tries. Please wait a few minutes.' }, 429);
   if (mode === 'google') {
     const gt = String(b?.idToken ?? '');
     if (gt.length < 20 || gt.length > 3500) return json({ error: 'Google sign-in did not work. Please try again.' }, 400);
@@ -37,12 +38,30 @@ export async function POST(req) {
     const phone = String(b?.phone ?? '').replace(/\D/g, '').slice(-10);
     const name = clean(b?.name, 60);
 
+    // Signup, step 1 ("Verify email" button): make the account and email the verification link. Nobody is logged in yet.
+    if (mode === 'verify') {
+      let u;
+      try { u = await createAccount(email, password); }
+      catch (e) { if (e.code !== 'EMAIL_EXISTS') throw e; u = await signIn(email, password); } // started before, or an older account: same password gets the link again
+      if (await isVerified(u.idToken)) return json({ ok: true, verified: true });
+      await sendVerify(u.idToken);
+      return json({ ok: true, sent: true, email });
+    }
+    // The popup asks every few seconds whether the link has been clicked yet.
+    if (mode === 'checkverify') {
+      const u = await signIn(email, password);
+      return json({ ok: true, verified: await isVerified(u.idToken) });
+    }
+    // Signup, step 2 ("Create account"): only works once the email is verified. Saves name and mobile number and logs the customer in.
     if (mode === 'signup') {
       if (name.length < 2) return json({ error: 'Please enter your name.' }, 400);
       if (!validPhone(phone)) return json({ error: 'Enter a valid 10-digit mobile number. We use it for delivery and order tracking.' }, 400);
-      const u = await signUp(email, password, name, phone);
-      await sendVerify(u.idToken); // no login yet: the customer must click the link we email first
-      return json({ ok: true, verifyEmail: true, email });
+      let u;
+      try { u = await signIn(email, password); } catch (e) { if (['EMAIL_NOT_FOUND', 'INVALID_LOGIN_CREDENTIALS', 'INVALID_PASSWORD'].includes(e.code)) return json({ needVerify: true, error: 'Please verify your email first. Tap "Verify email".' }, 403); throw e; }
+      if (!(await isVerified(u.idToken))) return json({ needVerify: true, error: 'Please verify your email first. Open the link we sent to ' + email + '.' }, 403);
+      await saveProfile(u.idToken, name, phone);
+      await setSession({ phone, name, email });
+      return json({ ok: true, user: { phone, name, email } });
     }
     if (mode === 'login') {
       const u = await signIn(email, password);

@@ -65,6 +65,14 @@
   .af-cc{display:grid;place-items:center;min-width:58px;border-radius:12px;border:1px solid rgb(251 246 233 / .28);background:rgb(0 0 0 / .25);font-size:18px}
   .af-go{min-height:52px;border:0;border-radius:999px;background:#f4b630;color:#120d05;font:600 17px "Asta Sans",Arial,sans-serif;cursor:pointer}
   .af-go:hover{background:#ffc94f}
+  .af-vb{min-height:50px;border-radius:999px;background:transparent;border:1px solid rgb(251 246 233 / .22);color:#8f8a78;font:600 16px "Asta Sans",Arial,sans-serif;cursor:pointer;transition:color .2s,border-color .2s,box-shadow .2s}
+  .af-vb.is-on{color:#f4b630;border-color:#f4b630}
+  .af-vb.is-glow{color:#f4b630;border-color:#f4b630;animation:af-pulse 1.1s ease-in-out 3}
+  .af-vb.is-done{color:#bfe8b0;border-color:#bfe8b0}
+  @keyframes af-pulse{0%,100%{box-shadow:0 0 0 0 rgb(244 182 48 / .0)}50%{box-shadow:0 0 0 5px rgb(244 182 48 / .45),0 0 14px 2px rgb(244 182 48 / .5)}}
+  .af-go.is-grey{background:rgb(251 246 233 / .18);color:#d8d2bd}
+  .af-go.is-grey:hover{background:rgb(251 246 233 / .24)}
+  .af-go[disabled]{opacity:.65;cursor:default}
   .af-link{background:none;border:0;color:#d8d2bd;text-decoration:underline;text-underline-offset:3px;font:400 14px "Asta Sans",Arial,sans-serif;cursor:pointer;justify-self:start;min-height:36px;padding:0}
   .af-err{color:#ffb4a2;font-size:14px;min-height:0}
   .af-ok{color:#bfe8b0;font-size:14px;min-height:0}
@@ -93,6 +101,7 @@
       <label for="af-pw" id="af-wpw">Password<span class="pw-wrap"><input id="af-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="pw-eye" id="af-eye" aria-label="Show password" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
       <p class="af-err" id="af-ee" role="alert"></p>
       <p class="af-ok" id="af-eo" role="status"></p>
+      <button class="af-vb" id="af-verify" type="button" hidden>Verify email</button>
       <button class="af-go" id="af-ego" type="submit">Log in</button>
       <div id="af-g" hidden style="display:grid;justify-items:center"></div>
       <button class="af-link" id="af-swap" type="button">New here? Create an account</button>
@@ -125,13 +134,32 @@
   let pending = null, phone = '';
 
   const known = p => get('af-known', {})[p];
-  let cfg = null, emode = 'login', lastMsg = '', gtoken = '', gscript = null;
+  let cfg = null, emode = 'login', lastMsg = '', gtoken = '', gscript = null, everified = false, vtimer = null;
   const loadCfg = () => cfg ? Promise.resolve(cfg) : fetch('/api/config').then(r => r.json()).catch(() => ({})).then(c => (cfg = c));
   function showPhone(msg) {
     $('af-fe').hidden = true; $('af-f1').hidden = false; $('af-f2').hidden = true; $('af-e1').textContent = ''; $('af-e2').textContent = '';
     $('af-toemail').hidden = !(cfg && cfg.emailLogin);
     $('af-sub').textContent = msg || 'Enter your mobile number. We will send you a one-time code.';
     setTimeout(() => $('af-phone').focus(), 30);
+  }
+  /* Signup: the "Create account" button stays grey until the email is verified through the "Verify email" button. */
+  function paintVerify(state) {
+    const v = $('af-verify'), g = $('af-ego'), su = emode === 'signup';
+    v.hidden = !su; g.classList.toggle('is-grey', su && !everified);
+    v.disabled = state === 'sent' || everified;
+    v.textContent = everified ? 'Email verified ✓' : state === 'sent' ? 'Link sent. Open it in your email (check spam)' : state === 'busy' ? 'Sending…' : 'Verify email';
+    v.classList.toggle('is-on', !everified && !!$('af-email').value.trim());   // grey while the email box is empty, lit once they start typing
+    v.classList.toggle('is-done', everified);
+    v.classList.remove('is-glow');
+  }
+  function resetVerify() { clearInterval(vtimer); vtimer = null; everified = false; paintVerify(); }
+  function pollVerify(email, password) {
+    clearInterval(vtimer); let n = 0;
+    vtimer = setInterval(async () => {
+      if (modal.hidden || emode !== 'signup' || ++n > 150) { clearInterval(vtimer); return; }
+      const r = await post('/api/auth/email', { mode: 'checkverify', email, password });
+      if (r.ok && r.data.verified) { clearInterval(vtimer); everified = true; paintVerify(); $('af-ee').textContent = ''; $('af-eo').textContent = 'Email verified. Now tap Create account.'; }
+    }, 4000);
   }
   function setMode(m, keepMsg) {
     emode = m; const su = m === 'signup', rs = m === 'reset';
@@ -144,6 +172,7 @@
     $('af-forgot').hidden = su || rs;
     $('af-sub').textContent = rs ? 'Enter your email and we will send you a link to set a new password.' : su ? 'Create your account with your email.' : (keepMsg && lastMsg) || 'Log in with your email and password.';
     $('af-ee').textContent = ''; $('af-eo').textContent = '';
+    clearInterval(vtimer); vtimer = null; everified = false; paintVerify();
     if (m !== 'details') gtoken = '';
     $('af-g').hidden = !(cfg && cfg.googleClientId) || rs || m === 'details';
     if (m === 'details' && gtoken) { $('af-wpw').hidden = true; }
@@ -223,6 +252,20 @@
   $('af-tophone').onclick = () => showPhone(lastMsg);
   $('af-swap').onclick = () => setMode(emode === 'signup' ? 'login' : 'signup');
   $('af-forgot').onclick = () => setMode('reset');
+  $('af-email').addEventListener('input', () => { if (emode === 'signup') resetVerify(); });
+  $('af-pw').addEventListener('input', () => { if (emode === 'signup') resetVerify(); });
+  $('af-verify').onclick = async () => {
+    const email = $('af-email').value.trim(), password = $('af-pw').value;
+    $('af-ee').textContent = ''; $('af-eo').textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('af-ee').textContent = 'Enter a valid email address.'; return; }
+    if (password.length < 6) { $('af-ee').textContent = 'Choose a password with at least 6 characters first.'; return; }
+    paintVerify('busy');
+    const r = await post('/api/auth/email', { mode: 'verify', email, password });
+    if (!r.ok) { paintVerify(); $('af-ee').textContent = r.data.error || 'Something went wrong. Please try again.'; return; }
+    if (r.data.verified) { everified = true; paintVerify(); $('af-eo').textContent = 'Email verified. Now tap Create account.'; return; }
+    paintVerify('sent'); $('af-eo').textContent = 'We sent a verification link to ' + email + '. Open it, then come back here. This page checks by itself.';
+    pollVerify(email, password);
+  };
   $('af-fe').addEventListener('submit', async e => {
     e.preventDefault();
     const email = $('af-email').value.trim(), password = $('af-pw').value;
@@ -236,13 +279,13 @@
       if (gb) gb.disabled = false; gr.idToken = gtoken; googleDone(gr); return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('af-ee').textContent = 'Enter a valid email address.'; return; }
+    if (emode === 'signup' && !everified) { $('af-ee').textContent = 'Please verify your email first. Tap "Verify email".'; const v = $('af-verify'); v.classList.remove('is-glow'); void v.offsetWidth; v.classList.add('is-glow'); return; }
     if (emode !== 'reset' && password.length < 6) { $('af-ee').textContent = 'Password must be at least 6 characters.'; return; }
     if (emode === 'signup' && name.length < 2) { $('af-ee').textContent = 'Please enter your name.'; return; }
     if ((emode === 'signup' || emode === 'details') && !/^[6-9]\d{9}$/.test(ph)) { $('af-ee').textContent = 'Enter a valid 10-digit mobile number.'; return; }
     const btn = e.submitter; if (btn) btn.disabled = true;
     const r = await post('/api/auth/email', { mode: emode === 'details' ? 'login' : emode, email, password, name, phone: ph });
     if (btn) btn.disabled = false;
-    if (r.data.verifyEmail) { setMode('login'); $('af-eo').textContent = 'Almost done. We sent a verification link to ' + r.data.email + '. Open it, then log in here. Check your spam folder too.'; $('af-pw').value = ''; return; }
     if (r.data.needDetails) { setMode('details'); $('af-sub').textContent = 'Add your name and mobile number to finish.'; return; }
     if (!r.ok) { $('af-ee').textContent = r.data.error || 'Something went wrong. Please try again.'; return; }
     if (emode === 'reset') { $('af-eo').textContent = 'If an account exists for this email, a reset link is on its way. Check your inbox and spam.'; return; }
