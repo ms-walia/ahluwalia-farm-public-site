@@ -3,6 +3,7 @@ import Header from '../Header';
 import { SITE_URL, WA_NUMBER, FSSAI, INSTAGRAM } from '@/lib/config/site';
 import { HONEY, discounted } from '@/lib/data/catalog';
 import { EGGS } from '@/lib/data/eggs';
+import HoneyAdd from './HoneyAdd';
 
 const TITLE = 'All products | Ahluwalia Farm';
 const DESC = 'Everything from Ahluwalia Farm in one list: six raw honeys, Honey Rose Gulkand and cage-free eggs, with prices and sizes.';
@@ -16,6 +17,7 @@ const wa = (m) => 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(m
 const honey = Object.entries(HONEY).map(([id, h]) => ({
   id, name: h.name + ' Honey', img: IMG[id], href: '/#tickets', cta: 'Order honey',
   rows: Object.entries(h.mrp).map(([g, mrp]) => [SIZE[g], mrp, discounted(mrp)]),
+  pk: Object.entries(h.mrp).map(([g, mrp]) => [+g, SIZE[g], mrp, discounted(mrp)]),
 }));
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +43,7 @@ export default async function Page() {
                 <div className="gk-pcard__b">
                   <h3>{p.name}</h3>
                   <ul className="gk-prices">{p.rows.map(([s, mrp, now]) => <li key={s}><span>{s}</span><span><s>{inr(mrp)}</s> <b>{inr(now)}</b></span></li>)}</ul>
-                  {out.includes(p.id) ? <span className="gk-btn gk-btn--sm gk-btn--off" aria-disabled="true">Out of stock</span> : <a className="gk-btn gk-btn--sm" href={p.href}>{p.cta}</a>}
+                  {out.includes(p.id) ? <span className="gk-btn gk-btn--sm gk-btn--off" aria-disabled="true">Out of stock</span> : <HoneyAdd id={p.id} name={p.name.replace(' Honey', '')} rows={p.pk} />}
                 </div>
               </article>
             ))}
