@@ -1,7 +1,7 @@
 import { FREE_DELIVERY_AT, DISCOUNT } from '@/lib/data/catalog';
 import { fmt } from './format';
 
-const IMG = { multiflora: 'm-multi', mustard: 'm-mustard', jamun: 'm-jamun', ajwain: 'm-ajwain', kashmiri: 'm-kashmiri', blackforest: 'm-blackforest' };
+const IMG = { multiflora: 'm-multi', mustard: 'm-mustard', jamun: 'm-jamun', ajwain: 'm-ajwain', kashmiri: 'm-kashmiri', blackforest: 'm-blackforest-500' };
 const thumb = (id) => { const k = /^honey-([a-z]+)-/.exec(String(id)); return k && IMG[k[1]] ? '/images/' + IMG[k[1]] + '.webp' : null; };
 
 // The jars in the cart with quantity buttons, and the price summary below them.
