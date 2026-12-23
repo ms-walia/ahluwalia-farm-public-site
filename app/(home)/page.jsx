@@ -14,7 +14,7 @@ export default function Home() {
         '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Ahluwalia Farm', url: SITE_URL,
         image: SITE_URL + '/images/hero.webp', email: EMAIL, telephone: PHONE_DISPLAY, sameAs: [INSTAGRAM],
         address: { '@type': 'PostalAddress', addressLocality: 'Amritsar', addressRegion: 'Punjab', addressCountry: 'IN' },
-        description: 'Raw & unprocessed honey in five varieties and fresh cage-free eggs from Amritsar, Punjab.',
+        description: 'Raw & unprocessed honey in six varieties and fresh cage-free eggs from Amritsar, Punjab.',
       }} />
       <div style={{ display: 'contents' }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
     </>

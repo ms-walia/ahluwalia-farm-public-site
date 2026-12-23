@@ -5,11 +5,11 @@ import { HONEY, discounted } from '@/lib/data/catalog';
 import { EGGS } from '@/lib/data/eggs';
 
 const TITLE = 'All products | Ahluwalia Farm';
-const DESC = 'Everything from Ahluwalia Farm in one list: five raw honeys, Honey Rose Gulkand and cage-free eggs, with prices and sizes.';
+const DESC = 'Everything from Ahluwalia Farm in one list: six raw honeys, Honey Rose Gulkand and cage-free eggs, with prices and sizes.';
 export const metadata = { title: TITLE, description: DESC, alternates: { canonical: SITE_URL + '/products' } };
 
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
-const IMG = { multiflora: '/images/m-multi.webp', mustard: '/images/m-mustard.webp', jamun: '/images/m-jamun.webp', ajwain: '/images/m-ajwain.webp', kashmiri: '/images/m-kashmiri.webp' };
+const IMG = { multiflora: '/images/m-multi.webp', mustard: '/images/m-mustard.webp', jamun: '/images/m-jamun.webp', ajwain: '/images/m-ajwain.webp', kashmiri: '/images/m-kashmiri.webp', blackforest: '/images/m-blackforest.webp' };
 const SIZE = { 250: '250 g', 500: '500 g', 1000: '1 kg' };
 const wa = (m) => 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(m);
 

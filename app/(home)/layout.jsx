@@ -3,7 +3,7 @@ import { DEVICE_SCRIPT } from '@/lib/config/device-script';
 import { SITE_URL } from '@/lib/config/site';
 
 const TITLE = 'Ahluwalia Farm — Raw honey & cage-free eggs, Amritsar';
-const DESC = 'Raw & unprocessed honey in five varieties and fresh cage-free eggs from Ahluwalia Farm, Amritsar, Punjab. Order online or on WhatsApp.';
+const DESC = 'Raw & unprocessed honey in six varieties and fresh cage-free eggs from Ahluwalia Farm, Amritsar, Punjab. Order online or on WhatsApp.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
