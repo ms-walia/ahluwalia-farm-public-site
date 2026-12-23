@@ -9,7 +9,7 @@ const DESC = 'Everything from Ahluwalia Farm in one list: six raw honeys, Honey 
 export const metadata = { title: TITLE, description: DESC, alternates: { canonical: SITE_URL + '/products' } };
 
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
-const IMG = { multiflora: '/images/m-multi.webp', mustard: '/images/m-mustard.webp', jamun: '/images/m-jamun.webp', ajwain: '/images/m-ajwain.webp', kashmiri: '/images/m-kashmiri.webp', blackforest: '/images/m-blackforest.webp' };
+const IMG = { multiflora: '/images/m-multi.webp', mustard: '/images/m-mustard.webp', jamun: '/images/m-jamun.webp', ajwain: '/images/m-ajwain.webp', kashmiri: '/images/m-kashmiri.webp', blackforest: '/images/m-blackforest-500.webp' };
 const SIZE = { 250: '250 g', 500: '500 g', 1000: '1 kg' };
 const wa = (m) => 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(m);
 
