@@ -2,8 +2,8 @@ import { outIds } from '@/lib/server/stock';
 import Header from '../Header';
 import { SITE_URL, WA_NUMBER, PHONE_DISPLAY, FSSAI, INSTAGRAM } from '@/lib/config/site';
 
-const TITLE = 'Honey Rose Gulkand | Ahluwalia Farm';
-const DESC = 'Honey Rose Gulkand from Ahluwalia Farm, Amritsar. Rose petals and raw honey in a jar, in 250 g and 400 g. Ask for price and availability on WhatsApp.';
+const TITLE = 'Buy Honey Rose Gulkand Online India | Ahluwalia Farm';
+const DESC = 'Honey Rose Gulkand made with rose petals and raw honey, delivered across India. 250 g and 400 g jars from Ahluwalia Farm, Amritsar. Ask for price and availability on WhatsApp.';
 export const metadata = {
   title: TITLE, description: DESC,
   alternates: { canonical: SITE_URL + '/gulkand' },

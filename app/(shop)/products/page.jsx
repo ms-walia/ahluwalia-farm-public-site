@@ -5,8 +5,8 @@ import { HONEY, discounted } from '@/lib/data/catalog';
 import { EGGS } from '@/lib/data/eggs';
 import HoneyAdd from './HoneyAdd';
 
-const TITLE = 'All products | Ahluwalia Farm';
-const DESC = 'Everything from Ahluwalia Farm in one list: six raw honeys, Honey Rose Gulkand and cage-free eggs, with prices and sizes.';
+const TITLE = 'Raw Honey Price List and Sizes | All products | Ahluwalia Farm';
+const DESC = 'Prices and sizes for six raw honeys, Honey Rose Gulkand and cage-free eggs from Ahluwalia Farm. Honey and gulkand delivered across India.';
 export const metadata = { title: TITLE, description: DESC, alternates: { canonical: SITE_URL + '/products' } };
 
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
